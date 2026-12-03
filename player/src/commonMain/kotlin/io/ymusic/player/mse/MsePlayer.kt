@@ -160,6 +160,9 @@ class MsePlayer internal constructor(
 
     private var loadingVideoId: String? = null
     private var loadedVideoId: String? = null
+    private var poRetryCount = 0
+    private var poRetryJob: Job? = null
+    private var lastLoadedSource: PlayableItem.YtMedia? = null
     private var loadTimeoutJob: Job? = null
     private var loadTrace: MseLoadTrace? = null
     private var pendingVideoSurface: MseVideoSurface? = null
@@ -211,6 +214,10 @@ class MsePlayer internal constructor(
         activeSession.config = config
         activeSession.loop = loop
         activeSession.live = source.live
+        if (source.videoId != lastLoadedSource?.videoId) poRetryCount = 0
+        poRetryJob?.cancel()
+        poRetryJob = null
+        lastLoadedSource = source
         loadingVideoId = source.videoId
         _progress.value = Progress(positionMs = startPositionMs)
         _status.update { it.copy(details = null) }
@@ -309,6 +316,8 @@ class MsePlayer internal constructor(
         }
         loadingVideoId = null
         loadedVideoId = null
+        poRetryJob?.cancel()
+        poRetryJob = null
         loadTimeoutJob?.cancel()
         loadTimeoutJob = null
         send { it.stop(log) }
@@ -534,6 +543,8 @@ class MsePlayer internal constructor(
         }
         loadingVideoId = null
         loadedVideoId = null
+        poRetryJob?.cancel()
+        poRetryJob = null
         loadTimeoutJob?.cancel()
         loadTimeoutJob = null
         loadTrace = null
@@ -666,9 +677,33 @@ class MsePlayer internal constructor(
 
     private fun applyListen(json: JsonObject) {
         if (json.boolOrNull("poRejected") == true) {
-            // googlevideo rejected this session's PO token: only a fresh session re-attests.
+            if (poRetryCount < MAX_PO_RETRIES) {
+                poRetryCount++
+                val savedPositionMs = _progress.value.positionMs
+                val source = lastLoadedSource
+                val wasPlaying = (_status.value.state as? PlaybackState.Prepared)?.playWhenReady ?: true
+                log?.log(Logger.Level.INFO, "po token rejected, retry $poRetryCount/$MAX_PO_RETRIES pos=${savedPositionMs}ms")
+                tearDownSession("po retry $poRetryCount")
+                startSession("po retry $poRetryCount", freshConfig = true)
+                if (source != null) {
+                    poRetryJob?.cancel()
+                    poRetryJob = mainScope.launch {
+                        delay(PO_RETRY_DELAY_MS)
+                        if (released || lastLoadedSource?.videoId != source.videoId) {
+                            poRetryJob = null
+                            return@launch
+                        }
+                        val state = awaitSettled()
+                        poRetryJob = null
+                        if (state.readyToLoad && !released) {
+                            load(source, savedPositionMs, wasPlaying, config)
+                        }
+                    }
+                }
+                return
+            }
             tearDownSession("po token rejected")
-            fail(TechnicalException(PlayerError.PO_TOKEN_REJECTED, "googlevideo rejected the PO token (StreamProtectionStatus=3)"), "po token rejected", needReset = true)
+            fail(TechnicalException(PlayerError.PO_TOKEN_REJECTED, "googlevideo rejected the PO token (StreamProtectionStatus=3) after $MAX_PO_RETRIES retries"), "po token rejected", needReset = true)
             return
         }
         _audioSessionId.value = if (hostLive()) videoSurface.audioSessionId() else 0
@@ -822,6 +857,8 @@ class MsePlayer internal constructor(
         private const val INIT_TIMEOUT_MS = 30_000L
         private const val LOAD_TIMEOUT_MS = 5_000L
         private const val ENGINE_CLOSE_TIMEOUT_MS = 3_000L
+        private const val MAX_PO_RETRIES = 2
+        private const val PO_RETRY_DELAY_MS = 3_000L
 
         fun create(
             client: KmpHttpClient,

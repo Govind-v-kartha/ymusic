@@ -489,6 +489,46 @@
     cast: {},
   };
 
+  /* ---- per-session fingerprint variation ---- */
+  var _fp = (function () {
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    var cores = pick([4, 8, 8, 8, 10, 10, 12, 16]);
+    var mem = cores <= 4 ? pick([4, 8]) : pick([8, 8, 8]);
+    var screens = [
+      { w: 1440, h: 900, aw: 1440, ah: 862 },
+      { w: 1512, h: 982, aw: 1512, ah: 944 },
+      { w: 1680, h: 1050, aw: 1680, ah: 1012 },
+      { w: 1792, h: 1120, aw: 1792, ah: 1082 },
+      { w: 1920, h: 1080, aw: 1920, ah: 1042 },
+      { w: 2560, h: 1440, aw: 2560, ah: 1402 },
+    ];
+    var scr = pick(screens);
+    var iw = scr.w - Math.floor(Math.random() * 200 + 100);
+    var ih = scr.h - Math.floor(Math.random() * 150 + 100);
+    var oh = ih + Math.floor(Math.random() * 40 + 40);
+    var dpr = scr.w >= 1792 ? 2 : pick([1, 2, 2]);
+    var sx = Math.floor(Math.random() * 80);
+    var sy = Math.floor(Math.random() * 50 + 23);
+    var gpus = [
+      "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+      "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+      "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "ANGLE (Apple, Apple GPU, Unspecified Version)",
+    ];
+    var gpu = pick(gpus);
+    var canvasSeed = Math.floor(Math.random() * 2147483647);
+    function seededRand() {
+      canvasSeed = (canvasSeed * 1103515245 + 12345) & 0x7fffffff;
+      return (canvasSeed >> 16) & 0xff;
+    }
+    var b64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    var canvasB64 = "";
+    for (var ci = 0; ci < 20; ci++) canvasB64 += b64[seededRand() % 64];
+    return { cores: cores, mem: mem, scr: scr, iw: iw, ih: ih, ow: iw, oh: oh, dpr: dpr, sx: sx, sy: sy, gpu: gpu, canvasSeed: canvasSeed, canvasB64: canvasB64 };
+  })();
+
   var nav = {
     /* Same string as DESKTOP_UA in yt/session.ts — HTTP User-Agent and this getter must match. */
     userAgent:
@@ -504,8 +544,8 @@
     platform: "MacIntel",
     language: "en-US",
     languages: ["en-US", "en"],
-    hardwareConcurrency: 8,
-    deviceMemory: 8,
+    hardwareConcurrency: _fp.cores,
+    deviceMemory: _fp.mem,
     maxTouchPoints: 0,
     webdriver: false,
     cookieEnabled: true,
@@ -647,10 +687,10 @@
   globalThis.length = 0;
 
   globalThis.screen = {
-    width: 1512,
-    height: 982,
-    availWidth: 1512,
-    availHeight: 944,
+    width: _fp.scr.w,
+    height: _fp.scr.h,
+    availWidth: _fp.scr.aw,
+    availHeight: _fp.scr.ah,
     colorDepth: 24,
     pixelDepth: 24,
     availLeft: 0,
@@ -658,15 +698,15 @@
     orientation: { angle: 0, type: "landscape-primary" },
   };
   /* Chrome window geometry; live Create 9943 read screenY as undefined. */
-  globalThis.innerWidth = 1280;
-  globalThis.innerHeight = 800;
-  globalThis.outerWidth = 1280;
-  globalThis.outerHeight = 860;
-  globalThis.devicePixelRatio = 2;
-  globalThis.screenX = 0;
-  globalThis.screenY = 0;
-  globalThis.screenLeft = 0;
-  globalThis.screenTop = 0;
+  globalThis.innerWidth = _fp.iw;
+  globalThis.innerHeight = _fp.ih;
+  globalThis.outerWidth = _fp.ow;
+  globalThis.outerHeight = _fp.oh;
+  globalThis.devicePixelRatio = _fp.dpr;
+  globalThis.screenX = _fp.sx;
+  globalThis.screenY = _fp.sy;
+  globalThis.screenLeft = _fp.sx;
+  globalThis.screenTop = _fp.sy;
   globalThis.pageXOffset = 0;
   globalThis.pageYOffset = 0;
   globalThis.scrollX = 0;
@@ -2457,8 +2497,7 @@
     });
     gl.getParameter = native("getParameter", function (pname) {
       if (pname === 37445) return "Google Inc. (Apple)";
-      if (pname === 37446)
-        return "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)";
+      if (pname === 37446) return _fp.gpu;
       if (pname === 7936) return "WebKit";
       if (pname === 7937) return "WebKit WebGL";
       if (pname === 7938)
@@ -2639,15 +2678,15 @@
     inner.top = globalThis;
     inner.frames = inner;
     inner.length = 0;
-    inner.innerWidth = 1280;
-    inner.innerHeight = 800;
-    inner.outerWidth = 1280;
-    inner.outerHeight = 860;
-    inner.devicePixelRatio = 2;
-    inner.screenX = 0;
-    inner.screenY = 0;
-    inner.screenLeft = 0;
-    inner.screenTop = 0;
+    inner.innerWidth = _fp.iw;
+    inner.innerHeight = _fp.ih;
+    inner.outerWidth = _fp.ow;
+    inner.outerHeight = _fp.oh;
+    inner.devicePixelRatio = _fp.dpr;
+    inner.screenX = _fp.sx;
+    inner.screenY = _fp.sy;
+    inner.screenLeft = _fp.sx;
+    inner.screenTop = _fp.sy;
     inner.pageXOffset = 0;
     inner.pageYOffset = 0;
     inner.scrollX = 0;
@@ -2958,8 +2997,15 @@
         var ctx = { canvas: el };
         ctx.fillRect = native("fillRect", function () {});
         ctx.fillText = native("fillText", function () {});
-        ctx.getImageData = native("getImageData", function () {
-          return { data: new Uint8ClampedArray(4), width: 1, height: 1 };
+        ctx.getImageData = native("getImageData", function (x, y, w, h) {
+          w = w || 1; h = h || 1;
+          var d = new Uint8ClampedArray(w * h * 4);
+          var s = _fp.canvasSeed;
+          for (var i = 0; i < d.length; i++) {
+            s = (s * 1103515245 + 12345) & 0x7fffffff;
+            d[i] = (s >> 16) & 0xff;
+          }
+          return { data: d, width: w, height: h };
         });
         ctx.measureText = native("measureText", function () {
           return { width: 0 };
@@ -2967,7 +3013,7 @@
         return ctx;
       });
       el.toDataURL = native("toDataURL", function () {
-        return "data:image/png;base64,";
+        return "data:image/png;base64," + _fp.canvasB64;
       });
     }
     return el;
