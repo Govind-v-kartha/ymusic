@@ -8,6 +8,8 @@ import io.ymusic.dynamicengine.yt.queueContinuation
 import io.ymusic.dynamicengine.yt.startRadioQueue
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.QueueSource
+import io.ymusic.ui.playhistory.CandidateVideo
+import io.ymusic.ui.playhistory.RotationStore
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
@@ -29,6 +31,8 @@ internal class NextQueueSource private constructor(
     totalCount: Int?,
     queuedVideoIds: Collection<String>,
     private val log: Logger?,
+    private val rotationStore: RotationStore? = null,
+    private val seedLanguage: String? = null,
 ) : QueueSource {
     private sealed interface Step {
         data class Radio(val videoId: String) : Step
@@ -79,9 +83,24 @@ internal class NextQueueSource private constructor(
         }
         step = page.continuation?.let(Step::Continue)
         page.pageHeader?.itemCount?.let { totalCount = it }
-        val items = page.sections.flatMap { it.items }
+        val feedItems = page.sections.flatMap { it.items }
             .filter { it.kind == YtFeedItem.KIND_VIDEO && seen.add(it.id) }
-            .map { it.toYtMedia() }
+        val rotated = if (rotationStore != null && feedItems.isNotEmpty()) {
+            try {
+                val byId = feedItems.associateBy { it.id }
+                val candidates = feedItems.map { CandidateVideo(it.id, it.title, it.channelTitle) }
+                val filtered = rotationStore.filterCandidates(candidates, seedLanguage)
+                filtered.mapNotNull { byId[it.videoId] }
+            } catch (c: CancellationException) {
+                throw c
+            } catch (e: Exception) {
+                log?.log(Logger.Level.WARN, "rotation filter failed, using unfiltered", e)
+                feedItems
+            }
+        } else {
+            feedItems
+        }
+        val items = rotated.map { it.toYtMedia() }
         return QueueSource.Page(items, hasMore = step != null)
     }
 
@@ -97,8 +116,14 @@ internal class NextQueueSource private constructor(
         private const val STEP_CONTINUE = "next"
 
         /** [videoId]'s radio, after the video itself (already queued). */
-        fun radio(engines: DynamicEngineManager, videoId: String, log: Logger?): QueueSource =
-            NextQueueSource(engines, Step.Radio(videoId), null, listOf(videoId), log)
+        fun radio(
+            engines: DynamicEngineManager,
+            videoId: String,
+            log: Logger?,
+            rotationStore: RotationStore? = null,
+            seedLanguage: String? = null,
+        ): QueueSource =
+            NextQueueSource(engines, Step.Radio(videoId), null, listOf(videoId), log, rotationStore, seedLanguage)
 
         /** A playlist page's list past [loaded] (the page's videos, in order); null when nothing was loaded. */
         fun playlist(

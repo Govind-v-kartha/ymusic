@@ -11,7 +11,7 @@ import app.cash.sqldelight.db.SqlSchema
  * ([PlayAgainStore]).
  */
 object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
-    override val version: Long get() = 5
+    override val version: Long get() = 6
 
     override fun create(driver: SqlDriver): QueryResult.Value<Unit> {
         driver.exec(
@@ -30,6 +30,7 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
         createPlayAgain(driver)
         addPlayAgainStrip(driver)
         addPlayAgainSource(driver)
+        createRotationLog(driver)
         return QueryResult.Unit
     }
 
@@ -79,6 +80,9 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
         }
         if (oldVersion < 5) {
             addPlayAgainSource(driver)
+        }
+        if (oldVersion < 6) {
+            createRotationLog(driver)
         }
         return QueryResult.Unit
     }
@@ -141,6 +145,24 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
 
     private fun addPlayAgainSource(driver: SqlDriver) {
         driver.exec("ALTER TABLE play_again ADD COLUMN source_token TEXT")
+    }
+
+    private fun createRotationLog(driver: SqlDriver) {
+        driver.exec(
+            """
+            CREATE TABLE yt_rotation_log (
+                video_id TEXT PRIMARY KEY NOT NULL,
+                song_key TEXT NOT NULL,
+                language TEXT,
+                play_count INTEGER NOT NULL DEFAULT 0,
+                skip_count INTEGER NOT NULL DEFAULT 0,
+                last_played_at INTEGER NOT NULL DEFAULT 0,
+                total_watch_ms INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent(),
+        )
+        driver.exec("CREATE INDEX yt_rotation_log_song_key ON yt_rotation_log(song_key)")
+        driver.exec("CREATE INDEX yt_rotation_log_last_played ON yt_rotation_log(last_played_at)")
     }
 }
 

@@ -30,6 +30,9 @@ class PlayHistoryStore(
     /** "Play again" saved queues — same database file. */
     val playAgain = PlayAgainStore(driver)
 
+    /** Cooldown-based rotation for app-picked songs — same database file. */
+    val rotation by lazy { RotationStore(driver) }
+
     private var historyCleaned = false
     private var metadataSaves = 0
 

@@ -11,6 +11,7 @@ import io.ymusic.player.Player
 import io.ymusic.player.PlayerError
 import io.ymusic.player.QueueSource
 import io.ymusic.ui.playhistory.PlayAgainSession
+import io.ymusic.ui.playhistory.RotationStore
 import kmpcommon.log.Logger
 import kmpcommon.log.info
 import kmpcommon.uri.Uri
@@ -40,6 +41,7 @@ class PlaybackCoordinator(
 
     private val log = graph.logger?.fork("player")
     private val playHistory = graph.playHistory
+    private val rotationStore = playHistory?.rotation
     private val mediaStore = graph.mediaStore
 
     init {
@@ -86,6 +88,8 @@ class PlaybackCoordinator(
             scope.launch {
                 var trackingItem: PlayableItem? = null
                 var trackedAt: TimeSource.Monotonic.ValueTimeMark? = null
+                var rotationItem: PlayableItem? = null
+                var rotationWatchMs: Long = 0
                 suspend fun flush() {
                     val item = trackingItem
                     val mark = trackedAt
@@ -101,6 +105,14 @@ class PlaybackCoordinator(
                     } catch (e: Exception) {
                         log?.log(Logger.Level.WARN, "addWatchTime failed", e)
                     }
+                    rotationWatchMs += watchTimeMs
+                }
+                suspend fun flushRotation() {
+                    val item = rotationItem ?: return
+                    val totalMs = rotationWatchMs
+                    rotationItem = null
+                    rotationWatchMs = 0
+                    if (totalMs > 0) recordRotation(item, totalMs)
                 }
                 try {
                     combine(player.status, player.queue) { status, queue -> status to queue }
@@ -116,12 +128,14 @@ class PlaybackCoordinator(
                                 flush()
                             } else if (item != trackingItem) {
                                 flush()
+                                if (item != rotationItem) flushRotation()
                                 trackingItem = item
                                 trackedAt = TimeSource.Monotonic.markNow()
+                                if (rotationItem == null) rotationItem = item
                             }
                         }
                 } finally {
-                    withContext(NonCancellable) { flush() }
+                    withContext(NonCancellable) { flush(); flushRotation() }
                 }
             }
         }
@@ -146,9 +160,14 @@ class PlaybackCoordinator(
     /** Play [video] now with its radio (a YouTube Mix) as the rest of the queue, loading as it plays;
      *  its related videos when YouTube has no radio for it. */
     fun playNow(video: YtFeedItem) {
+        val seedLang = if (rotationStore != null) RotationStore.detectLanguage(video.title) else null
         player.setQueue(
             listOf(video.toYtMedia()),
-            source = NextQueueSource.radio(graph.engines, video.id, log?.fork("queue-source")),
+            source = NextQueueSource.radio(
+                graph.engines, video.id, log?.fork("queue-source"),
+                rotationStore = rotationStore?.takeUnless { graph.guest },
+                seedLanguage = seedLang,
+            ),
         )
     }
 
@@ -229,6 +248,23 @@ class PlaybackCoordinator(
         player.add(listOf(video.toYtMedia()))
     }
 
+    private suspend fun recordRotation(item: PlayableItem, watchTimeMs: Long) {
+        val store = rotationStore ?: return
+        if (graph.guest) return
+        val yt = item as? PlayableItem.YtMedia ?: return
+        try {
+            if (watchTimeMs < SKIP_THRESHOLD_MS) {
+                store.recordSkip(yt.videoId, yt.title, yt.artist)
+            } else {
+                store.recordPlay(yt.videoId, yt.title, yt.artist, watchTimeMs)
+            }
+        } catch (c: kotlinx.coroutines.CancellationException) {
+            throw c
+        } catch (e: Exception) {
+            log?.log(Logger.Level.WARN, "recordRotation failed", e)
+        }
+    }
+
     private suspend fun addWatchTime(item: PlayableItem, watchTimeMs: Long) {
         val history = playHistory ?: return
         when (item) {
@@ -255,6 +291,8 @@ class PlaybackCoordinator(
         }
     }
 }
+
+private const val SKIP_THRESHOLD_MS = 10_000L
 
 /** One line per playback-state change — what a report needs for buffering / black screen / stuck. */
 private fun itemId(item: PlayableItem?): String = when (item) {
