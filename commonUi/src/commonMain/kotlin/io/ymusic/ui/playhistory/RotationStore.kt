@@ -84,29 +84,54 @@ class RotationStore(
     /** Seed rotation_log from existing yt_play_history + yt_video_metadata on first access. */
     private fun seedIfNeeded() {
         if (seeded) return
-        seeded = true
         val count = driver.executeQuery(
             null, "SELECT COUNT(*) FROM yt_rotation_log", { c -> c.next(); QueryResult.Value(c.getLong(0)!!) }, 0,
         ).value
-        if (count > 0) return
-        driver.execute(
+        if (count > 0) {
+            seeded = true
+            return
+        }
+        val rows = driver.executeQuery(
             null,
             """
-            INSERT OR IGNORE INTO yt_rotation_log(video_id, song_key, language, play_count, skip_count, last_played_at, total_watch_ms)
-            SELECT h.video_id,
-                   COALESCE(LOWER(m.title), '') || '::' || COALESCE(LOWER(m.artist), ''),
-                   NULL,
-                   CASE WHEN h.watch_time > 0 THEN 1 ELSE 0 END,
-                   0,
-                   h.tracked_at,
-                   h.watch_time
+            SELECT h.video_id, m.title, m.artist, h.watch_time, h.tracked_at
             FROM yt_play_history h
-            LEFT JOIN yt_video_metadata m ON h.video_id = m.video_id
+            INNER JOIN yt_video_metadata m ON h.video_id = m.video_id
             ORDER BY h.tracked_at DESC
             LIMIT 500
             """.trimIndent(),
+            { cursor ->
+                val list = mutableListOf<SeedRow>()
+                while (cursor.next().value) {
+                    val videoId = cursor.getString(0) ?: continue
+                    val title = cursor.getString(1) ?: continue
+                    val artist = cursor.getString(2)
+                    val watchTime = cursor.getLong(3) ?: 0L
+                    val trackedAt = cursor.getLong(4) ?: 0L
+                    list.add(SeedRow(videoId, title, artist, watchTime, trackedAt))
+                }
+                QueryResult.Value(list)
+            },
             0,
-        )
+        ).value
+        for (row in rows) {
+            val key = songKey(row.title, row.artist).take(MAX_KEY_LENGTH)
+            val lang = detectLanguage(row.title)?.take(10)
+            val plays = if (row.watchTime > 0L) 1L else 0L
+            driver.execute(
+                null,
+                "INSERT OR IGNORE INTO yt_rotation_log(video_id, song_key, language, play_count, skip_count, last_played_at, total_watch_ms) VALUES (?, ?, ?, ?, 0, ?, ?)",
+                6,
+            ) {
+                bindString(0, row.videoId)
+                bindString(1, key)
+                bindString(2, lang)
+                bindLong(3, plays)
+                bindLong(4, row.trackedAt)
+                bindLong(5, row.watchTime)
+            }
+        }
+        seeded = true
     }
 
     private fun loadCooldowns(): Map<String, CooldownInfo> {
@@ -139,6 +164,7 @@ class RotationStore(
     }
 
     private fun upsert(videoId: String, key: String, lang: String?, playIncrement: Int, skipIncrement: Int, watchMs: Long) {
+        seedIfNeeded()
         val ts = now()
         val truncatedKey = key.take(MAX_KEY_LENGTH)
         val truncatedLang = lang?.take(10)
@@ -175,6 +201,14 @@ class RotationStore(
         }
         cleanup()
     }
+
+    private class SeedRow(
+        val videoId: String,
+        val title: String,
+        val artist: String?,
+        val watchTime: Long,
+        val trackedAt: Long,
+    )
 
     private fun cleanup() {
         driver.execute(
