@@ -33,7 +33,6 @@ fun sdkPath(sdk: String): String =
 fun clangArch(targetName: String): List<String> = when (targetName) {
     "macosX64" -> listOf("-arch", "x86_64")
     "macosArm64" -> listOf("-arch", "arm64")
-    "iosX64" -> listOf("-arch", "x86_64", "-isysroot", sdkPath("iphonesimulator"), "-mios-simulator-version-min=12.0")
     "iosSimulatorArm64" -> listOf("-arch", "arm64", "-isysroot", sdkPath("iphonesimulator"), "-mios-simulator-version-min=12.0")
     "iosArm64" -> listOf("-arch", "arm64", "-isysroot", sdkPath("iphoneos"), "-miphoneos-version-min=12.0")
     else -> emptyList() // linuxX64: host clang on a Linux builder
@@ -90,7 +89,7 @@ kotlin {
 
     android {
         namespace = "io.ymusic.quickjs"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         // Extract the .so to disk so System.loadLibrary always finds a real file.
         packaging { jniLibs { useLegacyPackaging = true } }

@@ -133,7 +133,7 @@ kotlin {
     // `android {}` block + `androidTarget {}` are gone).
     android {
         namespace = "kmpffmpeg"
-        compileSdk = Versions.compileSdk
+        compileSdk { version = release(Versions.compileSdk) { minorApiLevel = Versions.compileSdkMinor } }
         minSdk = Versions.minSdk
         // The instrumented tests exec a real ffmpeg binary shipped as lib/<abi>/libffmpeg.so. exec()
         // needs a real file on disk, so force the (test) APK to extract native libs into
@@ -215,7 +215,7 @@ kotlin {
             // (macOS is Apple too but gets the real posixMain impl above, so this can't live in appleMain.)
             val appleNoProcessMain = create("appleNoProcessMain") { dependsOn(nativeMain) }
             listOf(
-                "iosArm64Main", "iosSimulatorArm64Main", "iosX64Main",
+                "iosArm64Main", "iosSimulatorArm64Main",
                 "tvosArm64Main", "tvosSimulatorArm64Main", "tvosX64Main",
                 "watchosArm64Main", "watchosDeviceArm64Main", "watchosSimulatorArm64Main", "watchosX64Main",
             ).forEach { name -> findByName(name)?.dependsOn(appleNoProcessMain) }

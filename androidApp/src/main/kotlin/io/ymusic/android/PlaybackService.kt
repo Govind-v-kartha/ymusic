@@ -1,5 +1,6 @@
 package io.ymusic.android
 
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -11,6 +12,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.support.v4.media.session.MediaSessionCompat
 import android.view.KeyEvent
@@ -43,6 +45,7 @@ import io.ymusic.player.PlayableItem
 import io.ymusic.player.PlaybackState
 import io.ymusic.player.Player
 import io.ymusic.player.PlayerError
+import io.ymusic.player.isEnded
 import io.ymusic.player.isPlaying
 import io.ymusic.player.media3.Media3PlayerAdapter
 import io.ymusic.ui.AppGraph
@@ -58,6 +61,7 @@ import io.ymusic.ui.resources.cd_shuffle
 import io.ymusic.ui.youtubeThumbUrl
 import kmpcommon.log.Logger
 import kmpcommon.log.debug
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -75,6 +79,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import projectcommon.error.runSuspendCatching
+import projectcommon.log.captureUnlessEnvironmental
 import androidx.media3.session.R as Media3R
 
 /**
@@ -118,6 +123,9 @@ class PlaybackService : MediaLibraryService() {
 
     /** Closed from the notification: stop() keeps the item, so nothing is posted until playback starts again. */
     private var dismissed = false
+
+    private var notificationPostedAt = 0L
+    private var notificationJob: Job? = null
 
     // Set in onCreate — getApplication() is null until the service is attached.
     private var log: Logger? = null
@@ -180,7 +188,7 @@ class PlaybackService : MediaLibraryService() {
                 it,
                 serviceScope,
                 artworkAuthority(this@PlaybackService),
-                MediaSession.getBitmapDimensionLimit(this@PlaybackService),
+                sessionArtworkLimit(),
             )
         }
         session?.player = adapter
@@ -268,7 +276,14 @@ class PlaybackService : MediaLibraryService() {
     private suspend fun playOrResume() {
         val player = this.player ?: return
         if (player.queue.value.currentItem != null) return player.play()
-        val last = playAgain?.sessions()?.firstOrNull() ?: return
+        val last = try {
+            playAgain?.sessions()?.firstOrNull()
+        } catch (c: CancellationException) {
+            throw c
+        } catch (e: Exception) {
+            log?.captureUnlessEnvironmental(e, "play-again session failed to load for resume")
+            null
+        } ?: return
         coordinator?.playAgain(last)
     }
 
@@ -285,6 +300,17 @@ class PlaybackService : MediaLibraryService() {
         if (player.queue.value.currentItem == null) updateNotification()
     }
 
+    /** The browsed feed item behind [videoId]; a cache miss (process died since browsing) still plays
+     *  from the id and the controller's metadata. */
+    private fun browsedVideo(tree: MediaBrowseTree, videoId: String, chosen: MediaItem) =
+        tree.ytItem(videoId) ?: io.ymusic.dynamicengine.yt.YtFeedItem(
+            kind = io.ymusic.dynamicengine.yt.YtFeedItem.KIND_VIDEO,
+            id = videoId,
+            title = chosen.mediaMetadata.title?.toString() ?: videoId,
+            subtitleLine1 = chosen.mediaMetadata.artist?.toString(),
+            channelTitle = chosen.mediaMetadata.artist?.toString(),
+        )
+
     /** A controller's setMediaItems (Auto browse/search tap), applied with phone-app semantics. */
     private fun applyBrowseItems(items: List<MediaItem>, startIndex: Int) {
         val tree = this.tree ?: return
@@ -294,17 +320,23 @@ class PlaybackService : MediaLibraryService() {
         when {
             // A voice request: no id, the words in requestMetadata (see onAddMediaItems).
             id.isEmpty() -> playFromVoice(chosen.requestMetadata.searchQuery, chosen.requestMetadata.extras)
-            id.startsWith(MediaBrowseTree.YT_SONG_PREFIX) -> {
-                val videoId = id.removePrefix(MediaBrowseTree.YT_SONG_PREFIX)
-                // A cache miss (process died since browsing) still plays from the id alone.
-                val video = tree.ytItem(videoId) ?: io.ymusic.dynamicengine.yt.YtFeedItem(
-                    kind = io.ymusic.dynamicengine.yt.YtFeedItem.KIND_VIDEO,
-                    id = videoId,
-                    title = chosen.mediaMetadata.title?.toString() ?: videoId,
-                    subtitleLine1 = chosen.mediaMetadata.artist?.toString(),
-                    channelTitle = chosen.mediaMetadata.artist?.toString(),
-                )
-                coordinator.playNow(video)
+            id.startsWith(MediaBrowseTree.YT_SONG_PREFIX) ->
+                coordinator.playNow(browsedVideo(tree, id.removePrefix(MediaBrowseTree.YT_SONG_PREFIX), chosen))
+            id.startsWith(MediaBrowseTree.YT_LIST_SONG_PREFIX) -> {
+                val (videoId, listUrl) = tree.parseYtListSongId(id) ?: return
+                serviceScope.launch {
+                    val page = try {
+                        tree.ytListContext(listUrl)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        log?.fork("auto-playlist", mapOf("videoId" to videoId))?.log(Logger.Level.WARN, "playlist load failed, playing the video alone", e)
+                        null
+                    }
+                    if (page == null || !coordinator.playPlaylist(listUrl, page, videoId)) {
+                        coordinator.playNow(browsedVideo(tree, videoId, chosen))
+                    }
+                }
             }
             id.startsWith(MediaBrowseTree.LOCAL_SONG_PREFIX) -> {
                 val (containerId, rowId) = tree.parseLocalSongId(id) ?: return
@@ -583,7 +615,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
         if (startInForegroundRequired) {
             if (!foreground) foreground = promote(buildNotification())
-        } else if (foreground && player?.let { isPlaying(it.status.value, it.queue.value) } != true) {
+        } else if (foreground && player?.queue?.value?.currentItem == null) {
             // The contract-promotion that never became playback (media-button start on a dead
             // process, nothing restored): no (playing × item) transition will ever fire the
             // collector, so demote through the one owner when media3 releases the contract.
@@ -605,15 +637,17 @@ class PlaybackService : MediaLibraryService() {
         }
         // super routes MEDIA_BUTTON intents (our notification actions) onto the session.
         val result = super.onStartCommand(intent, flags, startId)
-        // The startForegroundService contract: enter foreground now; the collector demotes on pause.
+        // The startForegroundService contract: enter foreground now; once foreground there is no
+        // contract left (AMS drops fgRequired), and the collector owns the content.
         // A plain start from the background (the system restarting the sticky service after the
         // process died) is refused promotion and stays a background service.
-        foreground = promote(buildNotification())
+        if (!foreground) foreground = promote(buildNotification())
         return result
     }
 
     private fun dismiss() {
         dismissed = true
+        notificationJob?.cancel()
         player?.stop()
         stopForegroundSafely(ServiceCompat.STOP_FOREGROUND_REMOVE, log)
         NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID)
@@ -655,15 +689,39 @@ class PlaybackService : MediaLibraryService() {
         pendingPlayer = null
     }
 
-    /** Foreground while there is an item, paused included: Android 12+ refuses a promotion from the
-     *  background, so a service demoted on pause could never come back when playback resumes there
-     *  (focus regained, Bluetooth) and gets frozen. The notification's close action ends it. */
     private fun updateNotification() {
         val player = this.player ?: return
         if (player.queue.value.currentItem == null) {
-            stopForegroundSafely(ServiceCompat.STOP_FOREGROUND_REMOVE, log)
-            NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID)
-            foreground = false
+            removeNotification()
+            return
+        }
+        if (!foreground) {
+            // A promotion can't wait: Android 12+ refuses it once the app has gone to the background.
+            notificationJob?.cancel()
+            postNotification()
+            return
+        }
+        if (notificationJob?.isActive == true) return
+        notificationJob = serviceScope.launch {
+            delay(notificationPostedAt + NOTIFICATION_MIN_INTERVAL_MS - SystemClock.uptimeMillis())
+            postNotification()
+        }
+    }
+
+    private fun removeNotification() {
+        notificationJob?.cancel()
+        stopForegroundSafely(ServiceCompat.STOP_FOREGROUND_REMOVE, log)
+        NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID)
+        foreground = false
+    }
+
+    /** Foreground while there is an item, paused included: Android 12+ refuses a promotion from the
+     *  background, so a service demoted on pause could never come back when playback resumes there
+     *  (focus regained, Bluetooth) and gets frozen. The notification's close action ends it. */
+    private fun postNotification() {
+        val player = this.player ?: return
+        if (player.queue.value.currentItem == null) {
+            removeNotification()
             return
         }
         if (isPlaying(player.status.value, player.queue.value)) {
@@ -674,6 +732,7 @@ class PlaybackService : MediaLibraryService() {
         val notification = buildNotification()
         if (foreground) {
             NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification)
+            notificationPostedAt = SystemClock.uptimeMillis()
         } else {
             foreground = promote(notification)
         }
@@ -683,6 +742,7 @@ class PlaybackService : MediaLibraryService() {
      *  background (playback resumed by Bluetooth, a car, or audio focus coming back while the app is
      *  backgrounded). Playback continues; the service stays background until a later promotion. */
     private fun promote(notification: android.app.Notification): Boolean {
+        notificationPostedAt = SystemClock.uptimeMillis()
         return try {
             startForeground(NOTIFICATION_ID, notification)
             foregroundRefused = false
@@ -767,6 +827,20 @@ class PlaybackService : MediaLibraryService() {
         return builder.build()
     }
 
+    /**
+     * The platform session scales artwork above config_mediaMetadataBitmapMaxSize measured with the app's
+     * resources; media3's limit measures it at the system density, which differs once the display size changed.
+     * Custom ROMs patched to "Limit Max album artwork bitmap size" read config_maxBitmapSizePx instead.
+     */
+    @SuppressLint("DiscouragedApi") // neither resource is public
+    private fun sessionArtworkLimit(): Int {
+        val aospId = resources.getIdentifier("config_mediaMetadataBitmapMaxSize", "dimen", "android")
+        val aospLimit = if (aospId != 0) resources.getDimensionPixelSize(aospId) else Int.MAX_VALUE
+        val romId = resources.getIdentifier("config_maxBitmapSizePx", "integer", "android")
+        val romLimit = if (romId != 0) resources.getInteger(romId) else Int.MAX_VALUE
+        return minOf(aospLimit, romLimit, MediaSession.getBitmapDimensionLimit(this))
+    }
+
     /** One in-flight load keyed by url; on success the notification is rebuilt with the bitmap. */
     private fun loadArt(url: String) {
         val s = session ?: return
@@ -778,7 +852,8 @@ class PlaybackService : MediaLibraryService() {
                     .onFailure { log?.debug { "notification artwork load failed for $url: $it" } }
                     .getOrNull() ?: return@addListener
                 if (art?.first == url) {
-                    art = url to bitmap
+                    // Its own copy: the session publishes the same cached instance.
+                    art = url to bitmap.copy(bitmap.config ?: Bitmap.Config.ARGB_8888, false)
                     updateNotification()
                 }
             },
@@ -841,7 +916,9 @@ class PlaybackService : MediaLibraryService() {
             combine(player.status, player.queue) { status, queue ->
                 // The wifi lock is only worth its battery cost when something in the queue streams;
                 // pure-local playback keeps just the partial wake lock (legacy useWifi gating).
-                isPlaying(status, queue) to queue.items.any { it is PlayableItem.YtMedia }
+                // The play intent outlives a failed load and the queue's end, where nothing plays.
+                val active = isPlaying(status, queue) && status.state !is PlaybackState.Error && !status.state.isEnded()
+                active to queue.items.any { it is PlayableItem.YtMedia }
             }.distinctUntilChanged().collectLatest { (playing, online) ->
                 if (playing) {
                     @Suppress("WakelockTimeout")
@@ -878,6 +955,10 @@ class PlaybackService : MediaLibraryService() {
         const val DISMISS_REQUEST_CODE = 100
         const val LOCK_RELEASE_GRACE_MS = 60_000L
         const val HEADSET_CLICK_WINDOW_MS = 300L
+
+        // Some OEM SystemUIs (ColorOS 6/7, One UI 7) race their own inflation of one notification
+        // against the next update of it and crash the app with "Couldn't inflate contentViews".
+        const val NOTIFICATION_MIN_INTERVAL_MS = 1_000L
 
         // media3 keeps every session id in a process-wide registry until release(), and a constructor
         // that fails after registering leaks its id: each instance gets a fresh one. Main thread only.

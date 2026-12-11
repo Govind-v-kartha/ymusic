@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Khadka</string>
     <string name="section_yt_music">YT Music</string>
@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">Ka saar xulka</string>
     <string name="playlist_delete_title">Tirtir xulka?</string>
     <string name="playlist_delete_message">“%1$s” waa la saari doonaa. Heesuhu Gudaha way ku sii jiri doonaan.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">Ka saar %1$d hees xulka?</item>
+        <item quantity="other">Ka saar %1$d hees xulka?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Heesuhu waxay ku sii jiri doonaan maktabaddaada.</string>
     <string name="add_to_playlist_new">Xul cusub…</string>
     <string name="playlist_recent_play">Dhowaan la daaray</string>
     <string name="playlist_top_tracks">Ugu shiddan</string>
@@ -255,7 +260,6 @@
     <string name="settings_debug">Cilad-bixin</string>
     <string name="settings_show_fps">Tus FPS</string>
     <string name="settings_show_fps_hint">Ku tus tirada sawirada ilbiriqsigiiba muuqaalka La daarayo. Cabbiriddu way joogsataa marka la hakiyo ama aad ka baxdo shaashaddaas.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">Laysinada tixraaca furan</string>
     <string name="settings_terms">Shuruudaha &amp; asturnaanta</string>
     <string name="settings_licenses_intro">YMusic waa tixraac furan oo hoos yimaada GNU GPL v3.0. Wuxuu ka kooban yahay qaybahan:</string>
@@ -292,6 +296,10 @@
     <string name="cd_search">Raadi</string>
     <string name="cd_back">Dib u noqo</string>
     <string name="cd_clear">Tirtir</string>
+    <string name="cd_voice_search">Ku raadi cod</string>
+    <string name="voice_search_press_ok">Riix OK si aad cod ugu raadiso</string>
+    <string name="voice_search_listening">Waa la dhegaysanayaa…</string>
+    <string name="voice_search_missed">Lama fahmin. Riix OK si aad mar kale isku daydo</string>
     <string name="cd_close">Xidh</string>
     <string name="cd_more">Wax kale</string>
     <string name="cd_collapse">Isku laab</string>
@@ -301,10 +309,14 @@
     <string name="cd_download">Daji</string>
     <string name="cd_fullscreen">Shaashad buuxda</string>
     <string name="cd_exit_fullscreen">Ka bax shaashadda buuxda</string>
+    <string name="cd_show_queue">Muuji hormada</string>
+    <string name="cd_hide_queue">Qari hormada</string>
     <string name="cd_fit_video">Ku habee muuqaalka</string>
     <string name="cd_fill_video">Buuxi shaashadda</string>
-    <string name="cd_lock_rotation">Xidh wareegga</string>
-    <string name="cd_unlock_rotation">Fur wareegga</string>
+    <string name="cd_screen_rotation">Wareejinta shaashadda</string>
+    <string name="rotation_lock_landscape">Ku xidh jiif</string>
+    <string name="rotation_lock_portrait">Ku xidh taagan</string>
+    <string name="rotation_free">Wareejin xor ah</string>
     <string name="cd_rewind10">Dib u celi 10 ilbiriqsi</string>
     <string name="cd_forward10">Hore u wad 10 ilbiriqsi</string>
     <string name="cd_repeat_off">Ku celceli: dansan</string>
@@ -413,6 +425,8 @@
     <string name="settings_audio_focus_apps">Jooji marka apps kale ay cod daaraan</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Si iskeed ah uga bood qaybaha la maalgashaday ee muuqaalada YouTube. Muuqaal gaar ah ka xidh La daarayo.</string>
+    <string name="settings_stable_volume">Cod deggan</string>
+    <string name="settings_stable_volume_hint">Isle ekeysiiya qaybaha dhawaaqa sare iyo kuwa hoose, hees kastana ku shida cod isku mid ah.</string>
     <string name="sponsor_block_included">Muuqaalkan waa loo furay SponsorBlock</string>
     <string name="sponsor_block_excluded">Muuqaalkan waa looga xidhay SponsorBlock</string>
     <string name="settings_sound">Codka</string>
@@ -457,11 +471,9 @@
     <string name="download_more_qualities">+%1$d kale</string>
     <string name="download_down_to">ilaa %1$s</string>
     <string name="download_less">Wax yar</string>
-    <string name="download_webm_detail">WebM · durdurkii asalka ahaa</string>
+    <string name="download_webm_detail">Opus · durdurkii asalka ahaa</string>
     <string name="download_m4a_detail">AAC · durdurkii asalka ahaa</string>
-    <string name="download_mp3_detail">%1$d kbps · meel walba ka shaqeeya</string>
-    <string name="settings_mp3_source_bitrate">Soo deji MP3 heerka bit-ka asalka ah</string>
-    <string name="settings_mp3_source_bitrate_hint">MP3 ku codee qiyaastii 256 kbps (heer bit isbeddela) halkii 320 kbps. Faylal yar, tayo isku mid ah.</string>
+    <string name="download_mp3_detail">Meel walba ka shaqeeya</string>
     <string name="download_audio_track">Raadka codka</string>
     <string name="download_captions">Qoraal-hooseed</string>
     <string name="download_captions_off">Xidhan</string>
@@ -488,7 +500,7 @@
     <string name="download_no_subtitles">Midna ma jiro</string>
     <string name="dialog_ok_done">Dhameeyay</string>
     <string name="download_captions_as_lyrics">%1$s · sida midhaha heesta</string>
-    <string name="download_lyrics_note">MP3 wuxuu qoraal-hooseedka u kaydiyaa midhaha heesta, waxaana tusa daarayaasha akhriya midhaha.</string>
+    <string name="download_lyrics_note">Qaabkan wuxuu qoraal-hooseedka u kaydiyaa midhaha heesta, waxaana tusa daarayaasha akhriya midhaha.</string>
     <string name="download_caption_translated">%1$s (si toos ah loo turjumay)</string>
     <string name="download_live_unsupported">Lama dajin karo muuqaal TOOS ah</string>
     <string name="download_save_quick">U kaydi Dajin degdeg ah</string>
@@ -533,6 +545,13 @@
     <string name="dialog_ok">Hagaag</string>
     <string name="folder_picker_disabled">Abka Faylasha ee nidaamka waa la damiyay. Daar si aad u doorato gal.</string>
     <string name="folder_picker_open_settings">Fur dejinta</string>
+    <string name="folder_picker_title">Dooro gal muusig</string>
+    <string name="folder_picker_use_folder">Isticmaal galkan</string>
+    <string name="folder_picker_empty">Gal halkan kuma jiro</string>
+    <string name="folder_picker_storage_denied">U oggolow gelitaanka faylasha muusiggaaga dejinta si aad gal u doorato.</string>
+    <string name="folder_picker_companion_message">Qalabkan ma laha dooraha galalka. Si aad galal u doorato, ka soo deji oo ku rakib YMusic Files, caawiye yar oo YMusic ah, linkigan, kadibna isku day mar kale.</string>
+    <string name="folder_picker_companion_update">YMusic Files waa in la cusboonaysiiyaa si uu ula shaqeeyo noocan YMusic. Ka soo deji oo ku rakib nooca ugu dambeeyay linkigan, kadibna isku day mar kale.</string>
+    <string name="folder_picker_companion_open">Fur linkiga</string>
     <string name="folder_picker_missing">Qalabkan ma laha dooraha galka, sidaa darteed gal lama dooran karo.</string>
     <string name="error_supervised_account">Akoonkan Google waa la kormeeraa, sidaa darteed YouTube halkan laguma isticmaali karo. Ka bax ama u beddel akoon kale.</string>
     <string name="settings_player_cache">Kaydka k/g ee daaraha</string>
@@ -678,4 +697,48 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Cabbir</string>
+    <string name="caption_size_preview">Qoraalka hoose wuxuu u ekaan doonaa sidan</string>
+    <string name="settings_caption_style">Qaabka qoraalka hoose</string>
+    <string name="settings_caption_style_hint">Cabbirka, midabka iyo asalka qoraalka hoose ee fiidiyowga</string>
+    <string name="caption_text_color">Midabka qoraalka</string>
+    <string name="caption_background">Asalka</string>
+    <string name="caption_background_opacity">Mugdiga asalka</string>
+    <string name="download_quality_save">Dhaqaale</string>
+    <string name="download_quality_medium">Dhexdhexaad</string>
+    <string name="download_quality_best">Ugu fiican</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows wuxuu xannibay qayb ka mid ah YMusic.</string>
+    <string name="media_engine_unavailable">Muusikada iyo fiidiyowyada halkan lagama shidi karo, laakiin weli waad baadhi kartaa oo raadin kartaa.</string>
+    <string name="native_blocked_help">Kombiyuutarka shaqada ama dugsiga, ka codso maamulahaaga inuu oggolaado YMusic. Kombiyuutarkaaga, hubi Smart App Control oo ku jira Windows Security.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Cusboonaysiinaya</string>
+    <string name="a11y_loading">Waa la soo rarayaa</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Dooro dhammaan</string>
+    <string name="downloads_action_select">Dooro</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d la doortay</item>
+        <item quantity="other">%1$d la doortay</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">Ka saar %1$d dajin liiska?</item>
+        <item quantity="other">Ka saar %1$d dajin liiska?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Faylasha dhammaystiran waxay ku hadhayaan qalabkan.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">Tirtir %1$d fayl?</item>
+        <item quantity="other">Tirtir %1$d fayl?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Faylasha la tirtiray dib looma soo celin karo.</string>
+    <string name="downloads_cancel_selected">Jooji dajinnada</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">Jooji %1$d dajin?</item>
+        <item quantity="other">Jooji %1$d dajin?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Wixii ilaa hadda la soo dejiyay waa la tirtirayaa.</string>
+    <string name="downloads_cancel_selected_keep">Hay</string>
+    <string name="data_dir_unusable">YMusic ma furi karto galkadeeda xogta, %1$s. Hubi inay tahay gal aad wax ku qori karto, kadibna mar kale fur YMusic. (%2$s)</string>
 </resources>

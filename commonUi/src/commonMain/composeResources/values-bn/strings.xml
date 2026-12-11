@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">আবিষ্কার করুন</string>
     <string name="section_yt_music">YT Music</string>
@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">প্লেলিস্ট থেকে সরান</string>
     <string name="playlist_delete_title">প্লেলিস্ট মুছবেন?</string>
     <string name="playlist_delete_message">“%1$s” সরানো হবে। গানগুলো আপনার লাইব্রেরিতে থাকবে।</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">প্লেলিস্ট থেকে %1$dটি গান সরাবেন?</item>
+        <item quantity="other">প্লেলিস্ট থেকে %1$dটি গান সরাবেন?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">গানগুলো আপনার লাইব্রেরিতে থাকবে।</string>
     <string name="add_to_playlist_new">নতুন প্লেলিস্ট…</string>
     <string name="playlist_recent_play">সাম্প্রতিক চালানো</string>
     <string name="playlist_top_tracks">শীর্ষ ট্র্যাক</string>
@@ -255,7 +260,6 @@
     <string name="settings_debug">ডিবাগ</string>
     <string name="settings_show_fps">FPS দেখান</string>
     <string name="settings_show_fps_hint">Now Playing ভিডিওর উপর প্রতি সেকেন্ডে ফ্রেম দেখান। বিরতি দিলে বা স্ক্রিন ছেড়ে গেলে মাপা বন্ধ হয়।</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">ওপেন সোর্স লাইসেন্স</string>
     <string name="settings_terms">শর্তাবলী ও গোপনীয়তা</string>
     <string name="settings_licenses_intro">YMusic GNU GPL v3.0-এর অধীনে ওপেন সোর্স। এতে এই উপাদানগুলো রয়েছে:</string>
@@ -292,6 +296,10 @@
     <string name="cd_search">খুঁজুন</string>
     <string name="cd_back">পেছনে</string>
     <string name="cd_clear">মুছুন</string>
+    <string name="cd_voice_search">ভয়েস দিয়ে সার্চ করুন</string>
+    <string name="voice_search_press_ok">ভয়েস দিয়ে সার্চ করতে OK টিপুন</string>
+    <string name="voice_search_listening">শুনছে…</string>
+    <string name="voice_search_missed">বোঝা যায়নি। আবার চেষ্টা করতে OK টিপুন</string>
     <string name="cd_close">বন্ধ করুন</string>
     <string name="cd_more">আরও</string>
     <string name="cd_collapse">ছোট করুন</string>
@@ -301,10 +309,14 @@
     <string name="cd_download">ডাউনলোড</string>
     <string name="cd_fullscreen">পূর্ণ স্ক্রিন</string>
     <string name="cd_exit_fullscreen">পূর্ণ স্ক্রিন থেকে বেরোন</string>
+    <string name="cd_show_queue">সারি দেখান</string>
+    <string name="cd_hide_queue">সারি লুকান</string>
     <string name="cd_fit_video">ভিডিও মানানসই করুন</string>
     <string name="cd_fill_video">স্ক্রিন ভরাট করুন</string>
-    <string name="cd_lock_rotation">ঘোরানো লক করুন</string>
-    <string name="cd_unlock_rotation">ঘোরানো আনলক করুন</string>
+    <string name="cd_screen_rotation">স্ক্রিন ঘোরানো</string>
+    <string name="rotation_lock_landscape">ল্যান্ডস্কেপে লক করুন</string>
+    <string name="rotation_lock_portrait">পোর্ট্রেটে লক করুন</string>
+    <string name="rotation_free">মুক্তভাবে ঘোরান</string>
     <string name="cd_rewind10">10 সেকেন্ড পিছিয়ে যান</string>
     <string name="cd_forward10">10 সেকেন্ড এগিয়ে যান</string>
     <string name="cd_repeat_off">পুনরাবৃত্তি: বন্ধ</string>
@@ -413,6 +425,8 @@
     <string name="settings_audio_focus_apps">অন্য অ্যাপ শব্দ চালালে থামান</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">YouTube ভিডিওর স্পনসর অংশ স্বয়ংক্রিয়ভাবে বাদ দিন। Now Playing থেকে কোনো ভিডিওর জন্য বন্ধ করুন।</string>
+    <string name="settings_stable_volume">স্থির ভলিউম</string>
+    <string name="settings_stable_volume_hint">জোরালো ও মৃদু অংশ সমান করে এবং প্রতিটি গান প্রায় একই আওয়াজে চালায়।</string>
     <string name="sponsor_block_included">এই ভিডিওর জন্য SponsorBlock চালু</string>
     <string name="sponsor_block_excluded">এই ভিডিওর জন্য SponsorBlock বন্ধ</string>
     <string name="settings_sound">সাউন্ড</string>
@@ -457,11 +471,9 @@
     <string name="download_more_qualities">আরও +%1$d</string>
     <string name="download_down_to">%1$s পর্যন্ত</string>
     <string name="download_less">কম</string>
-    <string name="download_webm_detail">WebM · মূল স্ট্রিম</string>
+    <string name="download_webm_detail">Opus · মূল স্ট্রিম</string>
     <string name="download_m4a_detail">AAC · মূল স্ট্রিম</string>
-    <string name="download_mp3_detail">%1$d kbps · সব জায়গায় চলে</string>
-    <string name="settings_mp3_source_bitrate">মূল বিটরেটে MP3 ডাউনলোড করুন</string>
-    <string name="settings_mp3_source_bitrate_hint">320 kbps-এর বদলে প্রায় 256 kbps-এ (পরিবর্তনশীল বিটরেট) MP3 এনকোড করুন। ছোট ফাইল, একই মান।</string>
+    <string name="download_mp3_detail">সব জায়গায় চলে</string>
     <string name="download_audio_track">অডিও ট্র্যাক</string>
     <string name="download_captions">ক্যাপশন</string>
     <string name="download_captions_off">বন্ধ</string>
@@ -488,7 +500,7 @@
     <string name="download_no_subtitles">কিছু উপলব্ধ নেই</string>
     <string name="dialog_ok_done">সম্পন্ন</string>
     <string name="download_captions_as_lyrics">%1$s · লিরিক্স হিসেবে</string>
-    <string name="download_lyrics_note">MP3-তে ক্যাপশন লিরিক্স হিসেবে থাকে, যা লিরিক্স পড়তে পারা প্লেয়ারে দেখা যায়।</string>
+    <string name="download_lyrics_note">এই ফরম্যাটে ক্যাপশন লিরিক্স হিসেবে থাকে, যা লিরিক্স পড়তে পারা প্লেয়ারে দেখা যায়।</string>
     <string name="download_caption_translated">%1$s (স্বয়ংক্রিয় অনুবাদ)</string>
     <string name="download_live_unsupported">লাইভ ভিডিও ডাউনলোড করা যায় না</string>
     <string name="download_save_quick">দ্রুত ডাউনলোড হিসেবে সেভ করুন</string>
@@ -533,6 +545,13 @@
     <string name="dialog_ok">ঠিক আছে</string>
     <string name="folder_picker_disabled">সিস্টেমের Files অ্যাপটি বন্ধ আছে। ফোল্ডার বেছে নিতে এটি চালু করুন।</string>
     <string name="folder_picker_open_settings">সেটিংস খুলুন</string>
+    <string name="folder_picker_title">একটি মিউজিক ফোল্ডার বেছে নিন</string>
+    <string name="folder_picker_use_folder">এই ফোল্ডার ব্যবহার করুন</string>
+    <string name="folder_picker_empty">এখানে কোনো ফোল্ডার নেই</string>
+    <string name="folder_picker_storage_denied">ফোল্ডার বেছে নিতে সেটিংসে আপনার মিউজিক ফাইলের অ্যাক্সেস দিন।</string>
+    <string name="folder_picker_companion_message">এই ডিভাইসে কোনো ফোল্ডার বাছাইকারী নেই। ফোল্ডার বেছে নিতে এই লিঙ্ক থেকে YMusic-এর ছোট সহায়ক অ্যাপ YMusic Files ডাউনলোড ও ইনস্টল করুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="folder_picker_companion_update">YMusic-এর এই সংস্করণের সঙ্গে কাজ করতে YMusic Files আপডেট করা দরকার। এই লিঙ্ক থেকে সর্বশেষ সংস্করণ ডাউনলোড ও ইনস্টল করুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="folder_picker_companion_open">লিঙ্ক খুলুন</string>
     <string name="folder_picker_missing">এই ডিভাইসে কোনো ফোল্ডার পিকার নেই, তাই ফোল্ডার বেছে নেওয়া যাবে না।</string>
     <string name="error_supervised_account">এই Google অ্যাকাউন্টটি তত্ত্বাবধানে আছে, তাই এখানে YouTube ব্যবহার করা যাবে না। সাইন আউট করুন বা অন্য অ্যাকাউন্টে যান।</string>
     <string name="settings_player_cache">প্লেয়ার ক্যাশে</string>
@@ -678,4 +697,48 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">আকার</string>
+    <string name="caption_size_preview">ক্যাপশন এভাবে দেখাবে</string>
+    <string name="settings_caption_style">ক্যাপশনের স্টাইল</string>
+    <string name="settings_caption_style_hint">ভিডিও ক্যাপশনের আকার, রং ও পটভূমি</string>
+    <string name="caption_text_color">লেখার রং</string>
+    <string name="caption_background">পটভূমি</string>
+    <string name="caption_background_opacity">পটভূমির অস্বচ্ছতা</string>
+    <string name="download_quality_save">সাশ্রয়ী</string>
+    <string name="download_quality_medium">মাঝারি</string>
+    <string name="download_quality_best">সেরা</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows YMusic-এর একটি অংশ ব্লক করেছে।</string>
+    <string name="media_engine_unavailable">এখানে গান ও ভিডিও চালানো যাচ্ছে না, তবে আপনি এখনও ব্রাউজ ও সার্চ করতে পারবেন।</string>
+    <string name="native_blocked_help">অফিস বা স্কুলের পিসিতে আপনার অ্যাডমিনিস্ট্রেটরকে YMusic অনুমতি দিতে বলুন। নিজের পিসিতে Windows Security-তে Smart App Control দেখুন।</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">রিফ্রেশ হচ্ছে</string>
+    <string name="a11y_loading">লোড হচ্ছে</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">সব নির্বাচন করুন</string>
+    <string name="downloads_action_select">নির্বাচন করুন</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$dটি নির্বাচিত</item>
+        <item quantity="other">%1$dটি নির্বাচিত</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">তালিকা থেকে %1$dটি ডাউনলোড সরাবেন?</item>
+        <item quantity="other">তালিকা থেকে %1$dটি ডাউনলোড সরাবেন?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">সম্পূর্ণ হওয়া ফাইলগুলো এই ডিভাইসে থেকে যাবে।</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">%1$dটি ফাইল মুছবেন?</item>
+        <item quantity="other">%1$dটি ফাইল মুছবেন?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">মুছে ফেলা ফাইল আর ফিরিয়ে আনা যাবে না।</string>
+    <string name="downloads_cancel_selected">ডাউনলোড বাতিল করুন</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">%1$dটি ডাউনলোড বাতিল করবেন?</item>
+        <item quantity="other">%1$dটি ডাউনলোড বাতিল করবেন?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">এখন পর্যন্ত যা ডাউনলোড হয়েছে তা মুছে ফেলা হবে।</string>
+    <string name="downloads_cancel_selected_keep">রাখুন</string>
+    <string name="data_dir_unusable">YMusic তার ডেটা ফোল্ডার, %1$s, খুলতে পারছে না। নিশ্চিত করুন যে এটি এমন একটি ফোল্ডার যেখানে আপনি লিখতে পারেন, তারপর আবার YMusic খুলুন। (%2$s)</string>
 </resources>

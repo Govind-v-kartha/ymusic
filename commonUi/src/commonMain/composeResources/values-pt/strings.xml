@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Descobrir</string>
     <string name="section_yt_music">YT Music</string>
@@ -202,6 +202,12 @@
     <string name="menu_remove_from_playlist">Remover da playlist</string>
     <string name="playlist_delete_title">Excluir playlist?</string>
     <string name="playlist_delete_message">“%1$s” será removida. As músicas continuam na sua biblioteca.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">Remover %1$d música da playlist?</item>
+        <item quantity="many">Remover %1$d músicas da playlist?</item>
+        <item quantity="other">Remover %1$d músicas da playlist?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">As músicas continuam na sua biblioteca.</string>
     <string name="add_to_playlist_new">Nova playlist…</string>
     <string name="playlist_recent_play">Tocadas recentemente</string>
     <string name="playlist_top_tracks">Mais ouvidas</string>
@@ -259,7 +265,6 @@
     <string name="settings_debug">Depuração</string>
     <string name="settings_show_fps">Mostrar FPS</string>
     <string name="settings_show_fps_hint">Mostra os quadros por segundo sobre o vídeo em reprodução. A medição para quando pausado ou quando você sai dessa tela.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">Licenças de código aberto</string>
     <string name="settings_terms">Termos e privacidade</string>
     <string name="settings_licenses_intro">O YMusic é de código aberto sob a GNU GPL v3.0. Ele inclui estes componentes:</string>
@@ -296,6 +301,10 @@
     <string name="cd_search">Pesquisar</string>
     <string name="cd_back">Voltar</string>
     <string name="cd_clear">Limpar</string>
+    <string name="cd_voice_search">Pesquisar por voz</string>
+    <string name="voice_search_press_ok">Prima OK para pesquisar por voz</string>
+    <string name="voice_search_listening">A ouvir…</string>
+    <string name="voice_search_missed">Não foi possível perceber. Prima OK para tentar novamente</string>
     <string name="cd_close">Fechar</string>
     <string name="cd_more">Mais</string>
     <string name="cd_collapse">Recolher</string>
@@ -305,10 +314,14 @@
     <string name="cd_download">Baixar</string>
     <string name="cd_fullscreen">Tela cheia</string>
     <string name="cd_exit_fullscreen">Sair da tela cheia</string>
+    <string name="cd_show_queue">Mostrar fila</string>
+    <string name="cd_hide_queue">Ocultar fila</string>
     <string name="cd_fit_video">Ajustar vídeo</string>
     <string name="cd_fill_video">Preencher tela</string>
-    <string name="cd_lock_rotation">Bloquear rotação</string>
-    <string name="cd_unlock_rotation">Desbloquear rotação</string>
+    <string name="cd_screen_rotation">Rotação da tela</string>
+    <string name="rotation_lock_landscape">Bloquear na horizontal</string>
+    <string name="rotation_lock_portrait">Bloquear na vertical</string>
+    <string name="rotation_free">Rotação livre</string>
     <string name="cd_rewind10">Voltar 10 segundos</string>
     <string name="cd_forward10">Avançar 10 segundos</string>
     <string name="cd_repeat_off">Repetir: desativado</string>
@@ -417,6 +430,8 @@
     <string name="settings_audio_focus_apps">Pausar quando outros apps reproduzirem som</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Pula automaticamente trechos patrocinados em vídeos do YouTube. Desative para um vídeo na tela de reprodução.</string>
+    <string name="settings_stable_volume">Volume estável</string>
+    <string name="settings_stable_volume_hint">Equilibra as partes altas e baixas e toca cada música com um volume parecido.</string>
     <string name="sponsor_block_included">SponsorBlock ativado para este vídeo</string>
     <string name="sponsor_block_excluded">SponsorBlock desativado para este vídeo</string>
     <string name="settings_sound">Som</string>
@@ -461,11 +476,9 @@
     <string name="download_more_qualities">+%1$d outras</string>
     <string name="download_down_to">até %1$s</string>
     <string name="download_less">Menos</string>
-    <string name="download_webm_detail">WebM · stream original</string>
+    <string name="download_webm_detail">Opus · stream original</string>
     <string name="download_m4a_detail">AAC · stream original</string>
-    <string name="download_mp3_detail">%1$d kbps · toca em qualquer lugar</string>
-    <string name="settings_mp3_source_bitrate">Baixar MP3 na taxa de bits original</string>
-    <string name="settings_mp3_source_bitrate_hint">Codificar o MP3 em cerca de 256 kbps (taxa de bits variável) em vez de 320 kbps. Arquivos menores, mesma qualidade.</string>
+    <string name="download_mp3_detail">Toca em qualquer lugar</string>
     <string name="download_audio_track">Faixa de áudio</string>
     <string name="download_captions">Legendas</string>
     <string name="download_captions_off">Desativadas</string>
@@ -492,7 +505,7 @@
     <string name="download_no_subtitles">Nenhuma disponível</string>
     <string name="dialog_ok_done">Concluído</string>
     <string name="download_captions_as_lyrics">%1$s · como letra</string>
-    <string name="download_lyrics_note">O MP3 guarda as legendas como letra, exibida por players que leem letras.</string>
+    <string name="download_lyrics_note">Este formato guarda as legendas como letra, exibida por players que leem letras.</string>
     <string name="download_caption_translated">%1$s (tradução automática)</string>
     <string name="download_live_unsupported">Não é possível baixar um vídeo AO VIVO</string>
     <string name="download_save_quick">Salvar como download rápido</string>
@@ -541,6 +554,13 @@
     <string name="dialog_ok">OK</string>
     <string name="folder_picker_disabled">O app Arquivos do sistema está desativado. Ative-o para escolher uma pasta.</string>
     <string name="folder_picker_open_settings">Abrir configurações</string>
+    <string name="folder_picker_title">Escolha uma pasta de música</string>
+    <string name="folder_picker_use_folder">Usar esta pasta</string>
+    <string name="folder_picker_empty">Nenhuma pasta aqui</string>
+    <string name="folder_picker_storage_denied">Permita o acesso aos seus arquivos de música nas configurações para escolher uma pasta.</string>
+    <string name="folder_picker_companion_message">Este dispositivo não tem seletor de pastas. Para escolher pastas, baixe e instale o YMusic Files, um pequeno app auxiliar do YMusic, a partir deste link e tente novamente.</string>
+    <string name="folder_picker_companion_update">O YMusic Files precisa ser atualizado para funcionar com esta versão do YMusic. Baixe e instale a versão mais recente a partir deste link e tente novamente.</string>
+    <string name="folder_picker_companion_open">Abrir link</string>
     <string name="folder_picker_missing">Este dispositivo não tem seletor de pastas, então não é possível escolher uma pasta.</string>
     <string name="error_supervised_account">Esta conta Google é supervisionada, por isso o YouTube não pode ser usado aqui. Saia ou mude para outra conta.</string>
     <string name="settings_player_cache">Cache do player</string>
@@ -686,4 +706,52 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Tamanho</string>
+    <string name="caption_size_preview">As legendas vão ficar assim</string>
+    <string name="settings_caption_style">Estilo das legendas</string>
+    <string name="settings_caption_style_hint">Tamanho, cor e fundo das legendas do vídeo</string>
+    <string name="caption_text_color">Cor do texto</string>
+    <string name="caption_background">Fundo</string>
+    <string name="caption_background_opacity">Opacidade do fundo</string>
+    <string name="download_quality_save">Economia</string>
+    <string name="download_quality_medium">Média</string>
+    <string name="download_quality_best">Melhor</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">O Windows bloqueou uma parte do YMusic.</string>
+    <string name="media_engine_unavailable">Não é possível reproduzir músicas e vídeos aqui, mas você ainda pode navegar e pesquisar.</string>
+    <string name="native_blocked_help">Em um PC de trabalho ou escola, peça ao administrador para permitir o YMusic. No seu PC, verifique o Controle Inteligente de Aplicativos na Segurança do Windows.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Atualizando</string>
+    <string name="a11y_loading">Carregando</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Selecionar tudo</string>
+    <string name="downloads_action_select">Selecionar</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d selecionado</item>
+        <item quantity="many">%1$d selecionados</item>
+        <item quantity="other">%1$d selecionados</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">Remover %1$d download da lista?</item>
+        <item quantity="many">Remover %1$d downloads da lista?</item>
+        <item quantity="other">Remover %1$d downloads da lista?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Os arquivos concluídos continuam neste dispositivo.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">Excluir %1$d arquivo?</item>
+        <item quantity="many">Excluir %1$d arquivos?</item>
+        <item quantity="other">Excluir %1$d arquivos?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Arquivos excluídos não podem ser recuperados.</string>
+    <string name="downloads_cancel_selected">Cancelar downloads</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">Cancelar %1$d download?</item>
+        <item quantity="many">Cancelar %1$d downloads?</item>
+        <item quantity="other">Cancelar %1$d downloads?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">O que foi baixado até agora será excluído.</string>
+    <string name="downloads_cancel_selected_keep">Manter</string>
+    <string name="data_dir_unusable">O YMusic não consegue abrir sua pasta de dados, %1$s. Verifique se é uma pasta na qual você pode gravar e abra o YMusic novamente. (%2$s)</string>
 </resources>

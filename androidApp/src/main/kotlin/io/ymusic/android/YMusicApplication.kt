@@ -4,25 +4,29 @@ import android.app.Activity
 import android.app.Application
 import android.app.UiModeManager
 import android.content.ComponentCallbacks2
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.SurfaceTexture
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.SystemClock
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.system.OsConstants
 import android.util.DisplayMetrics
 import android.view.Display
 import android.view.Surface
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.WebSettings
 import android.widget.FrameLayout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.sentry.kotlin.multiplatform.Sentry
 import io.ymusic.download.DownloadChange
 import io.ymusic.download.DownloadFolderAccessException
@@ -35,6 +39,7 @@ import io.ymusic.dynamicengine.JsSourceProvider
 import io.ymusic.dynamicengine.androidEngineCacheStore
 import io.ymusic.dynamicengine.player.bindMseNativeLogs
 import io.ymusic.dynamicengine.playerJsSource
+import io.ymusic.dynamicengine.yt.ytLoginStatus
 import io.ymusic.imageloader.DiskScaledImageCache
 import io.ymusic.imageloader.DiskVariantIndex
 import io.ymusic.imageloader.ImageLoader
@@ -77,22 +82,27 @@ import io.ymusic.settings.put
 import io.ymusic.telemetry.SentryLogger
 import io.ymusic.telemetry.applyYMusicTelemetry
 import io.ymusic.telemetry.bindCrashReporting
+import io.ymusic.telemetry.bindErrorPolicy
+import io.ymusic.telemetry.bindSentryTags
 import io.ymusic.telemetry.captureFeedbackReport
 import io.ymusic.telemetry.installErrorLogs
 import io.ymusic.telemetry.installSentryDeviceId
 import io.ymusic.telemetry.installSentryEngineVersion
 import io.ymusic.telemetry.installSentryPlayerVersion
-import io.ymusic.telemetry.sendFeedbackMessage
+import io.ymusic.telemetry.installSentryRemoteTags
 import io.ymusic.telemetry.shareLogTraceWithSentry
 import io.ymusic.ui.APP_HTTP_TIMEOUT
+import io.ymusic.ui.AndroidInputMode
 import io.ymusic.ui.AppGraph
 import io.ymusic.ui.AppHttpClients
+import io.ymusic.ui.CookieSignInScreen
 import io.ymusic.ui.FolderWriteProblem
 import io.ymusic.ui.ScanResult
 import io.ymusic.ui.YtEngineSabrSpecResolver
 import io.ymusic.ui.bundleConfig
 import io.ymusic.ui.downloadLocationFolder
 import io.ymusic.ui.ensureAppLanguage
+import io.ymusic.ui.importSessionCookies
 import io.ymusic.ui.loaderYoutubeArt
 import io.ymusic.ui.mediaStoreArtFetcher
 import io.ymusic.ui.playhistory.PlayHistoryStore
@@ -100,6 +110,7 @@ import io.ymusic.ui.playhistory.playHistoryAndroidDriver
 import io.ymusic.ui.registerCompletedDownload
 import io.ymusic.ui.sponsorblock.SqliteSponsorBlockStore
 import io.ymusic.ui.sponsorblock.sponsorBlockAndroidDriver
+import io.ymusic.ytmedia.YOUTUBE_USER_AGENT
 import io.ymusic.ytmedia.cache.DiskMediaBlobCache
 import io.ymusic.ytmedia.cache.MediaCache
 import io.ymusic.ytmedia.cache.SqlDelightBlobIndex
@@ -107,6 +118,7 @@ import io.ymusic.ytmedia.cache.SqlDelightCacheStats
 import io.ymusic.ytmedia.cache.SqlDelightSegmentIndex
 import io.ymusic.ytmedia.cache.androidSegmentDatabaseDriver
 import io.ymusic.ytmedia.proxy.LocalMediaProxy
+import kmpcommon.WorkerThread
 import kmpcommon.log.Logger
 import kmpcommon.log.TeeLogger
 import kmpcommon.uri.Uri
@@ -120,12 +132,14 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.map
@@ -138,9 +152,8 @@ import okio.Path.Companion.toOkioPath
 import okio.Path.Companion.toPath
 import okio.sink
 import okio.source
-import projectcommon.error.DISK_FULL_CODE
 import projectcommon.error.TechnicalException
-import projectcommon.error.errorCode
+import projectcommon.log.captureUnlessEnvironmental
 import java.io.File
 import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
@@ -205,8 +218,7 @@ class YMusicApplication : Application() {
 
     /** Escaped coroutine failures are still one job dying — capture, don't crash the process. */
     private fun uncaught(scopeName: String) = CoroutineExceptionHandler { _, e ->
-        val log = rootLogger.fork(scopeName).fork("uncaught")
-        if (e.errorCode() == DISK_FULL_CODE) log.log(Logger.Level.WARN, "storage is full", e) else log.captureError(e)
+        rootLogger.fork(scopeName).fork("uncaught").captureUnlessEnvironmental(e)
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + uncaught("app-default"))
@@ -217,12 +229,24 @@ class YMusicApplication : Application() {
     /** The home-screen player widgets; live once the graph is built. */
     val widgets: PlayerWidgets by lazy { PlayerWidgets(this, appScope, rootLogger.fork("widgets")) }
 
-    /** The current Activity's SAF folder pick, registered while it lives. The graph is app-scoped
-     *  but a pick needs an Activity; a scan is always user-driven, so one is up when this runs. */
-    @Volatile var folderPicker: (suspend () -> Uri?)? = null
+    /** The current Activity's folder pick (a SAF tree, or a `file://` folder where the device has no tree
+     *  picker), registered while it lives. The graph is app-scoped but a pick needs an Activity; a scan is
+     *  always user-driven, so one is up when this runs. `writable` = only a folder the app can write into may be
+     *  chosen (the download location). */
+    @Volatile var folderPicker: (suspend (writable: Boolean) -> Uri?)? = null
+
+    /** The picks [folderPicker] is waiting on; outlives the Activity that launched the picker. */
+    internal val folderPicks = FolderPicks()
 
     /** The current Activity's QR scan — same lifecycle as [folderPicker]. */
     @Volatile var qrScanner: (suspend () -> String?)? = null
+
+    /** The current Activity's voice search — same lifecycle as [folderPicker]. */
+    @Volatile internal var speechInput: AndroidSpeechInput? = null
+
+    private fun speechRecognitionAvailable(): Boolean =
+        packageManager.queryIntentActivities(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH), 0).isNotEmpty() ||
+            SpeechRecognizer.isRecognitionAvailable(this)
 
     /** The current Activity's PIN / biometric prompt — same lifecycle as [folderPicker]. */
     @Volatile var deviceOwnerAuth: (suspend (String, String) -> Boolean)? = null
@@ -250,6 +274,13 @@ class YMusicApplication : Application() {
      *  gone), so the player and its video container live here, against the application context. */
     fun graphAsync(): Deferred<AppGraph> =
         builtGraph ?: appScope.async { buildGraph() }.also { builtGraph = it }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // A system language change resets the default locale before the Activity is recreated.
+        builtGraph?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.reapplyUiLanguage()
+    }
 
     /** Device facts every engine sees in `versions`: the real display for YouTube's quality cap, the
      *  rest for device-specific fixes in a remote bundle. */
@@ -307,13 +338,14 @@ class YMusicApplication : Application() {
                     // Explicit and persisted: without it, ANR/tombstone events replayed by the next
                     // process take dist from the text after '+' in the release (the commit).
                     it.dist = BuildConfig.VERSION_CODE.toString()
-                    it.environment = if (BuildConfig.DEBUG) "debug" else "production"
+                    it.environment = if (BuildConfig.DEBUG) "debug" else BuildConfig.SENTRY_ENVIRONMENT
                     // One trace per app open: no new trace per Activity, and no gesture listener on
                     // every window (it cannot resolve Compose elements, so it only costs hooks).
                     it.isEnableAutoTraceIdGeneration = false
                     it.isEnableUserInteractionBreadcrumbs = false
                 }
                 installSentryDeviceId(deviceId)
+                installSentryRemoteTags()
                 shareLogTraceWithSentry()
             }
         }
@@ -325,6 +357,7 @@ class YMusicApplication : Application() {
             engineFloor = maxOf(BuildConfig.ENGINE_JS_VERSION.toInt(), settings.flow(AppSettings.lastLoadedEngineJsVer).value),
             playerFloor = maxOf(EMBEDDED_PLAYER_JS_VERSION.toInt(), settings.flow(AppSettings.lastLoadedPlayerJsVer).value),
         )
+        AndroidInputMode.init(this)
         val api = BuildConfig.REMOTE_CONFIG_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
             HttpApiService(
                 client = http.engine.newBuilder().apply {
@@ -340,6 +373,7 @@ class YMusicApplication : Application() {
                 // The device's preferred ABI, so the service can offer its split APK.
                 arch = android.os.Build.SUPPORTED_ABIS.firstOrNull(),
                 bundles = runningBundles,
+                formFactor = if (AndroidInputMode.isTelevision) "tv" else null,
             )
         }
         // Flags, the newest JS bundle revisions, and update availability. Started here so the first
@@ -353,6 +387,8 @@ class YMusicApplication : Application() {
             log = rootLogger.fork("remote-config"),
         ).also { it.checkUpdate() } // app open is itself a hotpoint
         installErrorLogs(logStore, remoteConfig, BuildConfig.VERSION_CODE)
+        bindErrorPolicy(appScope, remoteConfig, rootLogger.fork("error-policy"))
+        bindSentryTags(appScope, remoteConfig)
         appScope.launch {
             // The cap waits for the loaded config: the store trims nothing until it has one.
             remoteConfig.awaitLoaded()
@@ -396,6 +432,7 @@ class YMusicApplication : Application() {
             cacheStore = cacheStore,
             cookieJar = cookies,
             settings = settings,
+            remoteFeature = { remoteConfig.awaitLoaded().features.getByKey(it) },
             // Debug builds crash on an engine-thread stall (StrictMode-style); release only logs.
             strictStints = BuildConfig.DEBUG,
             // Every Sentry event and service call names the engine-js bundle that was live (start + each swap).
@@ -427,11 +464,15 @@ class YMusicApplication : Application() {
                 imageNetworkFetcher,
                 fileFetcher(),
                 ffmpegBin?.let {
+                    val artLogger = rootLogger.fork("local-art")
                     mediaStoreArtFetcher(
                         FfmpegMetadataGetter(it, AndroidFfInputResolver(contentResolver)),
                         mediaStore,
                         loaderYoutubeArt { checkNotNull(loaderRef) },
+                        artLogger,
                         coverCache = ImageSourceCache(FileSystem.SYSTEM, cacheDir.resolve("image-cover-cache").toOkioPath(), 32L * 1024 * 1024),
+                        frameFallback = PlatformVideoFrameExtractor(this, artLogger),
+                        extractorVersion = BuildConfig.VERSION_CODE.toString(),
                     )
                 },
             ),
@@ -569,10 +610,11 @@ class YMusicApplication : Application() {
         val mediaProxy = LocalMediaProxy(
             playerCache,
             mediaProxyClient,
-            userAgent = WebSettings.getDefaultUserAgent(applicationContext),
+            userAgent = YOUTUBE_USER_AGENT,
             logger = rootLogger,
             // Per-request media-path logging — debug builds only, it narrates the hot path.
             verbose = BuildConfig.DEBUG,
+            cacheEnabled = { shared.remoteConfig.config.value.features.playerCacheEnabled },
         )
 
         var ytEngine: io.ymusic.player.YtEngine? = null
@@ -588,6 +630,7 @@ class YMusicApplication : Application() {
                         cacheStore = shared.cacheStore,
                         cookieJar = shared.cookies,
                         settings = shared.settings,
+                        remoteFeature = { shared.remoteConfig.awaitLoaded().features.getByKey(it) },
                         videoSurface = MseVideoSurface(),
                         main = shared.engines,
                         mediaProxy = mediaProxy,
@@ -638,7 +681,7 @@ class YMusicApplication : Application() {
                 now = { System.currentTimeMillis() },
                 resolver = ytResolver,
                 client = sabrClient,
-                userAgent = WebSettings.getDefaultUserAgent(applicationContext),
+                userAgent = YOUTUBE_USER_AGENT,
                 ffmpeg = ffmpegBin?.let { bin -> io.ymusic.download.Ffmpeg(bin) },
                 // Handles file:// (app dirs) via okio and user-picked SAF folders (content://) via SAF.
                 // App data, not cacheDir (trimmed mid-download under storage pressure); no_backup keeps
@@ -670,6 +713,9 @@ class YMusicApplication : Application() {
         }
 
         val versionName = packageManager.getPackageInfo(packageName, 0).versionName
+        // Decided before the graph: a TV signs in through the phone (QR) rather than a WebView it cannot type into.
+        AndroidInputMode.init(this)
+        val television = AndroidInputMode.isTelevision
         return AppGraph(
             shared.engines,
             player,
@@ -693,8 +739,12 @@ class YMusicApplication : Application() {
             scanLibraryFolder = { onProgress -> scanPickedFolder(shared.mediaStore, onProgress) },
             libraryFolderPicker = { pickAndRegisterFolder(shared.mediaStore) },
             canWriteFolder = { uri ->
-                checkCallingOrSelfUriPermission(android.net.Uri.parse(uri), Intent.FLAG_GRANT_WRITE_URI_PERMISSION) ==
-                    PackageManager.PERMISSION_GRANTED
+                val parsed = android.net.Uri.parse(uri)
+                if (parsed.scheme == ContentResolver.SCHEME_FILE) {
+                    File(checkNotNull(parsed.path) { "file uri without a path: $uri" }).canWrite()
+                } else {
+                    checkCallingOrSelfUriPermission(parsed, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED
+                }
             },
             probeDownloadFolder = { uri -> probeDownloadFolder(android.net.Uri.parse(uri)) },
             rescanLibrary = { folderUri, onProgress -> rescanKnownRoots(shared.mediaStore, folderUri, onProgress) },
@@ -702,6 +752,11 @@ class YMusicApplication : Application() {
             deleteFromDisk = { item ->
                 withContext(Dispatchers.IO) {
                     val uri = android.net.Uri.parse(item.uri.toString())
+                    if (uri.scheme == ContentResolver.SCHEME_FILE) {
+                        val file = File(checkNotNull(uri.path) { "file uri without a path: $uri" })
+                        if (!file.delete() && file.exists()) throw TechnicalException("E50009", "could not delete $file")
+                        return@withContext
+                    }
                     // Rides the persisted tree permission from the folder pick. A file that is already gone
                     // (or whose folder is) needs no delete: the caller still clears its library row.
                     if (!documentExists(uri)) return@withContext
@@ -733,15 +788,36 @@ class YMusicApplication : Application() {
             loginBrowser = { url, userAgent, state, onPageChanged, modifier ->
                 AndroidLoginBrowser(url, userAgent, state, onPageChanged, modifier)
             },
+            cookieSignIn = if (!television) {
+                null
+            } else {
+                { onComplete, onBack ->
+                    CookieSignInScreen(
+                        api = shared.api,
+                        importCookies = { shared.cookies.importSessionCookies(it) },
+                        loginStatus = { shared.engines.ytLoginStatus() },
+                        logger = rootLogger,
+                        onComplete = onComplete,
+                        onBack = onBack,
+                    )
+                }
+            },
             exportSessionCookies = { shared.cookies.exportSessionCookies() },
             scanQrCode = { qrScanner?.invoke() },
+            speechToText = if (speechRecognitionAvailable()) {
+                {
+                    val appLanguage = shared.settings.string(AppSettings.uiLanguage.key, "").value
+                    speechInput?.listen(appLanguage) ?: emptyFlow()
+                }
+            } else {
+                null
+            },
             confirmDeviceOwner = { title, subtitle ->
                 val fn = deviceOwnerAuth ?: error("no-lock")
                 fn(title, subtitle)
             },
             downloads = downloadService,
             captureFeedbackReport = captureFeedbackReportAction.takeIf { BuildConfig.SENTRY_DSN.isNotEmpty() },
-            sendFeedbackMessage = ::sendFeedbackMessage.takeIf { BuildConfig.SENTRY_DSN.isNotEmpty() },
             platformInfo = listOfNotNull("Android ${android.os.Build.VERSION.RELEASE}", android.os.Build.SUPPORTED_ABIS.firstOrNull()).joinToString(" · "),
             createDocument = { name, mimeType ->
                 documentCreator?.invoke(name, mimeType)?.let { uri ->
@@ -765,9 +841,9 @@ class YMusicApplication : Application() {
             // (unlike Swing/UIKit), so adding the container directly throws "child already has a
             // parent". So each AndroidView gets its own empty host and re-parents the shared container
             // into whichever is active, detaching from the previous parent first.
-            val queue by player.queue.collectAsState()
-            val config by player.config.collectAsState()
-            val quality by player.videoQuality.collectAsState()
+            val queue by player.queue.collectAsStateWithLifecycle()
+            val config by player.config.collectAsStateWithLifecycle()
+            val quality by player.videoQuality.collectAsStateWithLifecycle()
             val showMse = queue.currentItem is PlayableItem.YtMedia && showsVideo(config, quality)
             AndroidView(
                 factory = { context -> FrameLayout(context) },
@@ -785,8 +861,8 @@ class YMusicApplication : Application() {
         }
     }
 
-    /** Sends the app logs as one anonymous Sentry report for the Feedback screen; returns its event id. */
-    private val captureFeedbackReportAction: suspend () -> String? = {
+    /** Sends the app logs as one anonymous Sentry report for the Feedback screen. */
+    private val captureFeedbackReportAction: suspend (String, String?) -> Unit = { subject, message ->
         withContext(Dispatchers.IO) {
             val export = File(cacheDir, FEEDBACK_LOG_NAME)
             // The report still goes without the log when the export fails or the log store is stuck.
@@ -802,7 +878,7 @@ class YMusicApplication : Application() {
                 rootLogger.fork("feedback").log(Logger.Level.WARN, "log export for feedback failed", e)
                 emptyList()
             }
-            captureFeedbackReport(attachments)
+            captureFeedbackReport(subject, message, attachments)
         }
     }
 
@@ -828,7 +904,15 @@ class YMusicApplication : Application() {
     /** Creates, writes and deletes a scratch file in [folder] — the steps a finished download takes. */
     private suspend fun probeDownloadFolder(folder: android.net.Uri): FolderWriteProblem? = withContext(Dispatchers.IO) {
         val log = rootLogger.fork("download-folder-probe", mapOf("folder" to folder.toString()))
+        if (folder.scheme == ContentResolver.SCHEME_FILE) {
+            return@withContext probeFileFolder(File(checkNotNull(folder.path) { "file uri without a path: $folder" }), log)
+        }
         if (checkCallingOrSelfUriPermission(folder, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+            val persisted = contentResolver.persistedUriPermissions.firstOrNull { it.uri == folder }
+            log.log(
+                Logger.Level.WARN,
+                "no write grant (persisted read=${persisted?.isReadPermission} write=${persisted?.isWritePermission})",
+            )
             return@withContext FolderWriteProblem.NoPermission
         }
         val parent = if (android.provider.DocumentsContract.isDocumentUri(this@YMusicApplication, folder)) {
@@ -866,16 +950,57 @@ class YMusicApplication : Application() {
         }
     }
 
+    @WorkerThread
+    private fun probeFileFolder(folder: File, log: Logger): FolderWriteProblem? {
+        if (!folder.isDirectory) return FolderWriteProblem.Missing
+        // Named as audio: on scoped storage the folder decides which file types it accepts.
+        val probe = File(folder, ".ymusic-write-test.m4a")
+        return try {
+            java.io.FileOutputStream(probe).use { it.write(0) }
+            null
+        } catch (e: java.io.IOException) {
+            log.log(Logger.Level.WARN, "test file not writable", e)
+            val errno = (e.cause as? android.system.ErrnoException)?.errno
+            if (errno == OsConstants.EACCES || errno == OsConstants.EPERM || errno == OsConstants.EROFS) {
+                FolderWriteProblem.NoPermission
+            } else {
+                FolderWriteProblem.CannotCreateFiles
+            }
+        } finally {
+            if (probe.exists() && !probe.delete()) log.log(Logger.Level.WARN, "test file left behind")
+        }
+    }
+
     /** SAF folder pick + full scan into [store]; returns how it ended, or null when canceled. */
     private suspend fun scanPickedFolder(store: BetterMediaStore, onProgress: (Int) -> Unit): ScanResult? {
-        val treeUri = folderPicker?.invoke() ?: return null
+        val treeUri = folderPicker?.invoke(false) ?: return null
         return scanUris(store, listOf(treeUri), onProgress)
     }
 
     /** Pick a folder and register it as a Library bucket (no media scan — works even when empty),
      *  returning its uri. Used to choose a download location. */
     private suspend fun pickAndRegisterFolder(store: BetterMediaStore): String? {
-        val treeUri = folderPicker?.invoke() ?: return null
+        val treeUri = folderPicker?.invoke(true) ?: return null
+        return registerFolder(store, treeUri)
+    }
+
+    /** Applies a picked folder whose caller died with the old process: see [AppGraph.adoptPickedFolder]. */
+    fun adoptFolderPick(treeUri: android.net.Uri, writable: Boolean) {
+        appScope.launch {
+            val graph = graphAsync().await()
+            val uri = Uri.parse(treeUri.toString())
+            if (writable) {
+                val store = graph.mediaStore ?: return@launch
+                val registered = registerFolder(store, uri) ?: return@launch
+                graph.adoptPickedFolder(registered, asDownloadLocation = true)
+            } else {
+                graph.adoptPickedFolder(uri.toString(), asDownloadLocation = false)
+            }
+        }
+    }
+
+    /** Registers [treeUri] as a Library bucket (no scan), returning its uri; null when it doesn't read as a folder. */
+    private suspend fun registerFolder(store: BetterMediaStore, treeUri: Uri): String? {
         val folder = SafDocumentsProvider(applicationContext).queryDocument(treeUri) as? DocumentInfo.Folder ?: return null
         store.upsertBucket(BucketDraft(uri = folder.uri, name = folder.name))
         return folder.uri.toString()

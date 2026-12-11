@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">සොයා ගන්න</string>
     <string name="section_yt_music">YT Music</string>
@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">ධාවන ලැයිස්තුවෙන් ඉවත් කරන්න</string>
     <string name="playlist_delete_title">ධාවන ලැයිස්තුව මකන්නද?</string>
     <string name="playlist_delete_message">“%1$s” ඉවත් කෙරේ. ගීත ඔබගේ පුස්තකාලයේ පවතී.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">ධාවන ලැයිස්තුවෙන් ගීත %1$dක් ඉවත් කරන්නද?</item>
+        <item quantity="other">ධාවන ලැයිස්තුවෙන් ගීත %1$dක් ඉවත් කරන්නද?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">ගීත ඔබගේ පුස්තකාලයේ පවතී.</string>
     <string name="add_to_playlist_new">නව ධාවන ලැයිස්තුව…</string>
     <string name="playlist_recent_play">මෑත වාදන</string>
     <string name="playlist_top_tracks">ජනප්‍රිය ගීත</string>
@@ -255,7 +260,6 @@
     <string name="settings_debug">නිදොස්කරණය</string>
     <string name="settings_show_fps">FPS පෙන්වන්න</string>
     <string name="settings_show_fps_hint">වාදනය වන වීඩියෝව මත තත්පරයකට රාමු ගණන පෙන්වයි. විරාම කළ විට හෝ එම තිරයෙන් ඉවත් වූ විට මැනීම නතර වේ.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">විවෘත මූලාශ්‍ර බලපත්‍ර</string>
     <string name="settings_terms">නියම සහ පෞද්ගලිකත්වය</string>
     <string name="settings_licenses_intro">YMusic යනු GNU GPL v3.0 යටතේ ඇති විවෘත මූලාශ්‍ර යෙදුමකි. එයට මෙම සංරචක ඇතුළත් වේ:</string>
@@ -292,6 +296,10 @@
     <string name="cd_search">සොයන්න</string>
     <string name="cd_back">ආපසු</string>
     <string name="cd_clear">හිස් කරන්න</string>
+    <string name="cd_voice_search">හඬින් සොයන්න</string>
+    <string name="voice_search_press_ok">හඬින් සෙවීමට OK ඔබන්න</string>
+    <string name="voice_search_listening">සවන් දෙමින්…</string>
+    <string name="voice_search_missed">තේරුම් ගත නොහැකි විය. නැවත උත්සාහ කිරීමට OK ඔබන්න</string>
     <string name="cd_close">වසන්න</string>
     <string name="cd_more">තව</string>
     <string name="cd_collapse">හකුළන්න</string>
@@ -301,10 +309,14 @@
     <string name="cd_download">බාගන්න</string>
     <string name="cd_fullscreen">සම්පූර්ණ තිරය</string>
     <string name="cd_exit_fullscreen">සම්පූර්ණ තිරයෙන් ඉවත් වන්න</string>
+    <string name="cd_show_queue">පෝලිම පෙන්වන්න</string>
+    <string name="cd_hide_queue">පෝලිම සඟවන්න</string>
     <string name="cd_fit_video">වීඩියෝව ගළපන්න</string>
     <string name="cd_fill_video">තිරය පුරවන්න</string>
-    <string name="cd_lock_rotation">භ්‍රමණය අගුළු දමන්න</string>
-    <string name="cd_unlock_rotation">භ්‍රමණය අගුළු හරින්න</string>
+    <string name="cd_screen_rotation">තිරය කරකැවීම</string>
+    <string name="rotation_lock_landscape">තිරස්ව අගුළු දමන්න</string>
+    <string name="rotation_lock_portrait">සිරස්ව අගුළු දමන්න</string>
+    <string name="rotation_free">නිදහස් කරකැවීම</string>
     <string name="cd_rewind10">තත්පර 10 ක් පසුපසට</string>
     <string name="cd_forward10">තත්පර 10 ක් ඉදිරියට</string>
     <string name="cd_repeat_off">පුනරාවර්තනය: අක්‍රිය</string>
@@ -413,6 +425,8 @@
     <string name="settings_audio_focus_apps">වෙනත් යෙදුම් ශබ්ද වාදනය කරන විට විරාම කරන්න</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">YouTube වීඩියෝවල අනුග්‍රාහක කොටස් ස්වයංක්‍රීයව මඟ හරින්න. දැන් වාදනය වන තිරයෙන් වීඩියෝවකට අක්‍රිය කරන්න.</string>
+    <string name="settings_stable_volume">ස්ථාවර ශබ්දය</string>
+    <string name="settings_stable_volume_hint">හඬ වැඩි සහ අඩු කොටස් සමාන කර සෑම ගීතයක්ම සමාන ශබ්දයකින් වාදනය කරයි.</string>
     <string name="sponsor_block_included">මෙම වීඩියෝව සඳහා SponsorBlock සක්‍රියයි</string>
     <string name="sponsor_block_excluded">මෙම වීඩියෝව සඳහා SponsorBlock අක්‍රියයි</string>
     <string name="settings_sound">ශබ්දය</string>
@@ -457,11 +471,9 @@
     <string name="download_more_qualities">තව +%1$d</string>
     <string name="download_down_to">%1$s දක්වා</string>
     <string name="download_less">අඩුවෙන්</string>
-    <string name="download_webm_detail">WebM · මුල් ප්‍රවාහය</string>
+    <string name="download_webm_detail">Opus · මුල් ප්‍රවාහය</string>
     <string name="download_m4a_detail">AAC · මුල් ප්‍රවාහය</string>
-    <string name="download_mp3_detail">%1$d kbps · ඕනෑම තැනක වාදනය වේ</string>
-    <string name="settings_mp3_source_bitrate">මුල් බිට්රේට් එකෙන් MP3 බාගන්න</string>
-    <string name="settings_mp3_source_bitrate_hint">320 kbps වෙනුවට ආසන්න වශයෙන් 256 kbps (විචල්‍ය බිට්රේට්) වලින් MP3 කේතනය කරන්න. කුඩා ගොනු, එම ගුණත්වයම.</string>
+    <string name="download_mp3_detail">ඕනෑම තැනක වාදනය වේ</string>
     <string name="download_audio_track">ශ්‍රව්‍ය පථය</string>
     <string name="download_captions">උපසිරැසි</string>
     <string name="download_captions_off">අක්‍රිය</string>
@@ -488,7 +500,7 @@
     <string name="download_no_subtitles">කිසිවක් නැත</string>
     <string name="dialog_ok_done">නිමයි</string>
     <string name="download_captions_as_lyrics">%1$s · පද රචනා ලෙස</string>
-    <string name="download_lyrics_note">MP3 උපසිරැසි පද රචනා ලෙස තබා ගනී, පද රචනා කියවන ප්ලේයර්වල පෙන්වයි.</string>
+    <string name="download_lyrics_note">මෙම ආකෘතිය උපසිරැසි පද රචනා ලෙස තබා ගනී, පද රචනා කියවන ප්ලේයර්වල පෙන්වයි.</string>
     <string name="download_caption_translated">%1$s (ස්වයංක්‍රීයව පරිවර්තිත)</string>
     <string name="download_live_unsupported">සජීවී වීඩියෝවක් බාගත කළ නොහැක</string>
     <string name="download_save_quick">ඉක්මන් බාගැනීමක් ලෙස සුරකින්න</string>
@@ -533,6 +545,13 @@
     <string name="dialog_ok">හරි</string>
     <string name="folder_picker_disabled">පද්ධතියේ Files යෙදුම ක්‍රියාවිරහිතයි. ෆෝල්ඩරයක් තේරීමට එය ක්‍රියාත්මක කරන්න.</string>
     <string name="folder_picker_open_settings">සැකසීම් විවෘත කරන්න</string>
+    <string name="folder_picker_title">සංගීත ෆෝල්ඩරයක් තෝරන්න</string>
+    <string name="folder_picker_use_folder">මෙම ෆෝල්ඩරය භාවිත කරන්න</string>
+    <string name="folder_picker_empty">මෙහි ෆෝල්ඩර නැත</string>
+    <string name="folder_picker_storage_denied">ෆෝල්ඩරයක් තේරීමට සැකසීම් තුළ ඔබේ සංගීත ගොනු වෙත ප්‍රවේශය ඉඩ දෙන්න.</string>
+    <string name="folder_picker_companion_message">මෙම උපාංගයේ ෆෝල්ඩර තෝරනයක් නැත. ෆෝල්ඩර තේරීමට මෙම සබැඳියෙන් YMusic සඳහා වූ කුඩා සහායක යෙදුම වන YMusic Files බාගත කර ස්ථාපනය කර, නැවත උත්සාහ කරන්න.</string>
+    <string name="folder_picker_companion_update">YMusic හි මෙම අනුවාදය සමඟ ක්‍රියා කිරීමට YMusic Files යාවත්කාලීන කළ යුතුය. මෙම සබැඳියෙන් නවතම අනුවාදය බාගත කර ස්ථාපනය කර, නැවත උත්සාහ කරන්න.</string>
+    <string name="folder_picker_companion_open">සබැඳිය විවෘත කරන්න</string>
     <string name="folder_picker_missing">මෙම උපාංගයේ ෆෝල්ඩර තෝරනයක් නැති නිසා ෆෝල්ඩරයක් තේරිය නොහැක.</string>
     <string name="error_supervised_account">මෙම Google ගිණුම අධීක්ෂණය යටතේ ඇති බැවින් මෙහි YouTube භාවිත කළ නොහැක. වරන්න හෝ වෙනත් ගිණුමකට මාරු වන්න.</string>
     <string name="settings_player_cache">ප්ලේයර් හැඹිලිය</string>
@@ -678,4 +697,48 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">ප්‍රමාණය</string>
+    <string name="caption_size_preview">උපසිරැසි මෙලෙස පෙනෙනු ඇත</string>
+    <string name="settings_caption_style">උපසිරැසි විලාසය</string>
+    <string name="settings_caption_style_hint">වීඩියෝ උපසිරැසිවල ප්‍රමාණය, වර්ණය සහ පසුබිම</string>
+    <string name="caption_text_color">පෙළ වර්ණය</string>
+    <string name="caption_background">පසුබිම</string>
+    <string name="caption_background_opacity">පසුබිමේ පාරාන්ධතාව</string>
+    <string name="download_quality_save">ඉතිරි</string>
+    <string name="download_quality_medium">මධ්‍යම</string>
+    <string name="download_quality_best">හොඳම</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows විසින් YMusic හි කොටසක් අවහිර කර ඇත.</string>
+    <string name="media_engine_unavailable">මෙහි සංගීතය සහ වීඩියෝ වාදනය කළ නොහැක, නමුත් ඔබට තවමත් පිරික්සීමට සහ සෙවීමට හැකිය.</string>
+    <string name="native_blocked_help">කාර්යාල හෝ පාසල් PC එකක, YMusic ට ඉඩ දෙන ලෙස ඔබේ පරිපාලකගෙන් ඉල්ලන්න. ඔබේම PC එකේ, Windows Security හි Smart App Control පරීක්ෂා කරන්න.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">නැවුම් කරමින්</string>
+    <string name="a11y_loading">පූරණය වෙමින්</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">සියල්ල තෝරන්න</string>
+    <string name="downloads_action_select">තෝරන්න</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$dක් තෝරා ඇත</item>
+        <item quantity="other">%1$dක් තෝරා ඇත</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">ලැයිස්තුවෙන් බාගැනීම් %1$dක් ඉවත් කරන්නද?</item>
+        <item quantity="other">ලැයිස්තුවෙන් බාගැනීම් %1$dක් ඉවත් කරන්නද?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">සම්පූර්ණ වූ ගොනු මෙම උපාංගයේ ඉතිරි වේ.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">ගොනු %1$dක් මකන්නද?</item>
+        <item quantity="other">ගොනු %1$dක් මකන්නද?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">මකා දැමූ ගොනු නැවත ලබා ගත නොහැක.</string>
+    <string name="downloads_cancel_selected">බාගැනීම් අවලංගු කරන්න</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">බාගැනීම් %1$dක් අවලංගු කරන්නද?</item>
+        <item quantity="other">බාගැනීම් %1$dක් අවලංගු කරන්නද?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">මෙතෙක් බාගත් දේ මකා දැමෙනු ඇත.</string>
+    <string name="downloads_cancel_selected_keep">තබා ගන්න</string>
+    <string name="data_dir_unusable">YMusic හට එහි දත්ත ෆෝල්ඩරය, %1$s, විවෘත කළ නොහැක. එය ඔබට ලිවිය හැකි ෆෝල්ඩරයක් බව තහවුරු කර, පසුව YMusic නැවත විවෘත කරන්න. (%2$s)</string>
 </resources>

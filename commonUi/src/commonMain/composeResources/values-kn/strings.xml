@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">ಅನ್ವೇಷಿಸಿ</string>
     <string name="section_yt_music">YT Music</string>
@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">ಪ್ಲೇಲಿಸ್ಟ್‌ನಿಂದ ತೆಗೆದುಹಾಕಿ</string>
     <string name="playlist_delete_title">ಪ್ಲೇಲಿಸ್ಟ್ ಅಳಿಸಬೇಕೇ?</string>
     <string name="playlist_delete_message">“%1$s” ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಹಾಡುಗಳು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">ಪ್ಲೇಲಿಸ್ಟ್‌ನಿಂದ %1$d ಹಾಡನ್ನು ತೆಗೆದುಹಾಕಬೇಕೇ?</item>
+        <item quantity="other">ಪ್ಲೇಲಿಸ್ಟ್‌ನಿಂದ %1$d ಹಾಡುಗಳನ್ನು ತೆಗೆದುಹಾಕಬೇಕೇ?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">ಹಾಡುಗಳು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.</string>
     <string name="add_to_playlist_new">ಹೊಸ ಪ್ಲೇಲಿಸ್ಟ್…</string>
     <string name="playlist_recent_play">ಇತ್ತೀಚಿನ ಪ್ಲೇ</string>
     <string name="playlist_top_tracks">ಟಾಪ್ ಟ್ರ್ಯಾಕ್‌ಗಳು</string>
@@ -255,7 +260,6 @@
     <string name="settings_debug">ಡೀಬಗ್</string>
     <string name="settings_show_fps">FPS ತೋರಿಸಿ</string>
     <string name="settings_show_fps_hint">Now Playing ವೀಡಿಯೊದ ಮೇಲೆ ಪ್ರತಿ ಸೆಕೆಂಡಿನ ಚಿತ್ರಗಳನ್ನು ತೋರಿಸಿ. ವಿರಾಮಗೊಳಿಸಿದಾಗ ಅಥವಾ ಆ ಪರದೆಯಿಂದ ಹೊರಹೋದಾಗ ಮಾಪನ ನಿಲ್ಲುತ್ತದೆ.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">ಓಪನ್ ಸೋರ್ಸ್ ಪರವಾನಗಿಗಳು</string>
     <string name="settings_terms">ನಿಯಮಗಳು ಮತ್ತು ಗೌಪ್ಯತೆ</string>
     <string name="settings_licenses_intro">YMusic GNU GPL v3.0 ಅಡಿಯಲ್ಲಿ ಓಪನ್ ಸೋರ್ಸ್ ಆಗಿದೆ. ಇದು ಈ ಘಟಕಗಳನ್ನು ಒಳಗೊಂಡಿದೆ:</string>
@@ -292,6 +296,10 @@
     <string name="cd_search">ಹುಡುಕಿ</string>
     <string name="cd_back">ಹಿಂದೆ</string>
     <string name="cd_clear">ತೆರವುಗೊಳಿಸಿ</string>
+    <string name="cd_voice_search">ಧ್ವನಿ ಮೂಲಕ ಹುಡುಕಿ</string>
+    <string name="voice_search_press_ok">ಧ್ವನಿ ಮೂಲಕ ಹುಡುಕಲು OK ಒತ್ತಿ</string>
+    <string name="voice_search_listening">ಆಲಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="voice_search_missed">ಅರ್ಥವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು OK ಒತ್ತಿ</string>
     <string name="cd_close">ಮುಚ್ಚಿ</string>
     <string name="cd_more">ಇನ್ನಷ್ಟು</string>
     <string name="cd_collapse">ಕುಗ್ಗಿಸಿ</string>
@@ -301,10 +309,14 @@
     <string name="cd_download">ಡೌನ್‌ಲೋಡ್</string>
     <string name="cd_fullscreen">ಪೂರ್ಣ ಪರದೆ</string>
     <string name="cd_exit_fullscreen">ಪೂರ್ಣ ಪರದೆಯಿಂದ ನಿರ್ಗಮಿಸಿ</string>
+    <string name="cd_show_queue">ಸರದಿಯನ್ನು ತೋರಿಸಿ</string>
+    <string name="cd_hide_queue">ಸರದಿಯನ್ನು ಮರೆಮಾಡಿ</string>
     <string name="cd_fit_video">ವೀಡಿಯೊ ಹೊಂದಿಸಿ</string>
     <string name="cd_fill_video">ಪರದೆ ತುಂಬಿಸಿ</string>
-    <string name="cd_lock_rotation">ತಿರುಗುವಿಕೆ ಲಾಕ್ ಮಾಡಿ</string>
-    <string name="cd_unlock_rotation">ತಿರುಗುವಿಕೆ ಅನ್‌ಲಾಕ್ ಮಾಡಿ</string>
+    <string name="cd_screen_rotation">ಪರದೆ ತಿರುಗುವಿಕೆ</string>
+    <string name="rotation_lock_landscape">ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್‌ನಲ್ಲಿ ಲಾಕ್ ಮಾಡಿ</string>
+    <string name="rotation_lock_portrait">ಪೋರ್ಟ್ರೇಟ್‌ನಲ್ಲಿ ಲಾಕ್ ಮಾಡಿ</string>
+    <string name="rotation_free">ಮುಕ್ತ ತಿರುಗುವಿಕೆ</string>
     <string name="cd_rewind10">10 ಸೆಕೆಂಡ್ ಹಿಂದಕ್ಕೆ</string>
     <string name="cd_forward10">10 ಸೆಕೆಂಡ್ ಮುಂದಕ್ಕೆ</string>
     <string name="cd_repeat_off">ಪುನರಾವರ್ತಿಸಿ: ಆಫ್</string>
@@ -413,6 +425,8 @@
     <string name="settings_audio_focus_apps">ಇತರ ಆ್ಯಪ್‌ಗಳು ಧ್ವನಿ ಪ್ಲೇ ಮಾಡಿದಾಗ ವಿರಾಮ</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">YouTube ವೀಡಿಯೊಗಳಲ್ಲಿನ ಪ್ರಾಯೋಜಿತ ಭಾಗಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸ್ಕಿಪ್ ಮಾಡಿ. Now Playing ನಿಂದ ಒಂದು ವೀಡಿಯೊಗೆ ಆಫ್ ಮಾಡಿ.</string>
+    <string name="settings_stable_volume">ಸ್ಥಿರ ವಾಲ್ಯೂಮ್</string>
+    <string name="settings_stable_volume_hint">ಜೋರಾದ ಮತ್ತು ಮೆಲ್ಲಗಿನ ಭಾಗಗಳನ್ನು ಸಮಗೊಳಿಸಿ ಪ್ರತಿ ಹಾಡನ್ನು ಸುಮಾರು ಒಂದೇ ಧ್ವನಿಯಲ್ಲಿ ಪ್ಲೇ ಮಾಡುತ್ತದೆ.</string>
     <string name="sponsor_block_included">ಈ ವೀಡಿಯೊಗೆ SponsorBlock ಸಕ್ರಿಯವಾಗಿದೆ</string>
     <string name="sponsor_block_excluded">ಈ ವೀಡಿಯೊಗೆ SponsorBlock ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ</string>
     <string name="settings_sound">ಧ್ವನಿ</string>
@@ -457,11 +471,9 @@
     <string name="download_more_qualities">+%1$d ಇನ್ನಷ್ಟು</string>
     <string name="download_down_to">%1$s ವರೆಗೆ</string>
     <string name="download_less">ಕಡಿಮೆ</string>
-    <string name="download_webm_detail">WebM · ಮೂಲ ಸ್ಟ್ರೀಮ್</string>
+    <string name="download_webm_detail">Opus · ಮೂಲ ಸ್ಟ್ರೀಮ್</string>
     <string name="download_m4a_detail">AAC · ಮೂಲ ಸ್ಟ್ರೀಮ್</string>
-    <string name="download_mp3_detail">%1$d kbps · ಎಲ್ಲೆಡೆ ಪ್ಲೇ ಆಗುತ್ತದೆ</string>
-    <string name="settings_mp3_source_bitrate">ಮೂಲ ಬಿಟ್‌ರೇಟ್‌ನಲ್ಲಿ MP3 ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
-    <string name="settings_mp3_source_bitrate_hint">320 kbps ಬದಲು ಸುಮಾರು 256 kbps (ಬದಲಾಗುವ ಬಿಟ್‌ರೇಟ್) ನಲ್ಲಿ MP3 ಎನ್‌ಕೋಡ್ ಮಾಡಿ. ಚಿಕ್ಕ ಫೈಲ್‌ಗಳು, ಅದೇ ಗುಣಮಟ್ಟ.</string>
+    <string name="download_mp3_detail">ಎಲ್ಲೆಡೆ ಪ್ಲೇ ಆಗುತ್ತದೆ</string>
     <string name="download_audio_track">ಆಡಿಯೊ ಟ್ರ್ಯಾಕ್</string>
     <string name="download_captions">ಶೀರ್ಷಿಕೆಗಳು</string>
     <string name="download_captions_off">ಆಫ್</string>
@@ -488,7 +500,7 @@
     <string name="download_no_subtitles">ಯಾವುದೂ ಲಭ್ಯವಿಲ್ಲ</string>
     <string name="dialog_ok_done">ಮುಗಿದಿದೆ</string>
     <string name="download_captions_as_lyrics">%1$s · ಸಾಹಿತ್ಯವಾಗಿ</string>
-    <string name="download_lyrics_note">MP3 ಶೀರ್ಷಿಕೆಗಳನ್ನು ಸಾಹಿತ್ಯವಾಗಿ ಇರಿಸುತ್ತದೆ, ಸಾಹಿತ್ಯ ಓದುವ ಪ್ಲೇಯರ್‌ಗಳಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.</string>
+    <string name="download_lyrics_note">ಈ ಫಾರ್ಮ್ಯಾಟ್ ಶೀರ್ಷಿಕೆಗಳನ್ನು ಸಾಹಿತ್ಯವಾಗಿ ಇರಿಸುತ್ತದೆ, ಸಾಹಿತ್ಯ ಓದುವ ಪ್ಲೇಯರ್‌ಗಳಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.</string>
     <string name="download_caption_translated">%1$s (ಸ್ವಯಂ ಅನುವಾದಿತ)</string>
     <string name="download_live_unsupported">ಲೈವ್ ವೀಡಿಯೊವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ</string>
     <string name="download_save_quick">ತ್ವರಿತ ಡೌನ್‌ಲೋಡ್ ಆಗಿ ಉಳಿಸಿ</string>
@@ -533,6 +545,13 @@
     <string name="dialog_ok">ಸರಿ</string>
     <string name="folder_picker_disabled">ಸಿಸ್ಟಂನ Files ಆ್ಯಪ್ ಆಫ್ ಆಗಿದೆ. ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಮಾಡಲು ಅದನ್ನು ಆನ್ ಮಾಡಿ.</string>
     <string name="folder_picker_open_settings">ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
+    <string name="folder_picker_title">ಸಂಗೀತ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="folder_picker_use_folder">ಈ ಫೋಲ್ಡರ್ ಬಳಸಿ</string>
+    <string name="folder_picker_empty">ಇಲ್ಲಿ ಯಾವುದೇ ಫೋಲ್ಡರ್‌ಗಳಿಲ್ಲ</string>
+    <string name="folder_picker_storage_denied">ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಮಾಡಲು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮ ಸಂಗೀತ ಫೈಲ್‌ಗಳಿಗೆ ಪ್ರವೇಶ ನೀಡಿ.</string>
+    <string name="folder_picker_companion_message">ಈ ಸಾಧನದಲ್ಲಿ ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಸಾಧನವಿಲ್ಲ. ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ಈ ಲಿಂಕ್‌ನಿಂದ YMusic ಗಾಗಿ ಇರುವ ಚಿಕ್ಕ ಸಹಾಯಕ ಆ್ಯಪ್ YMusic Files ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="folder_picker_companion_update">YMusic ನ ಈ ಆವೃತ್ತಿಯೊಂದಿಗೆ ಕೆಲಸ ಮಾಡಲು YMusic Files ಅನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಬೇಕು. ಈ ಲಿಂಕ್‌ನಿಂದ ಇತ್ತೀಚಿನ ಆವೃತ್ತಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="folder_picker_companion_open">ಲಿಂಕ್ ತೆರೆಯಿರಿ</string>
     <string name="folder_picker_missing">ಈ ಸಾಧನದಲ್ಲಿ ಫೋಲ್ಡರ್ ಪಿಕ್ಕರ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="error_supervised_account">ಈ Google ಖಾತೆ ಮೇಲ್ವಿಚಾರಣೆಯಲ್ಲಿದೆ, ಆದ್ದರಿಂದ ಇಲ್ಲಿ YouTube ಬಳಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಸೈನ್ ಔಟ್ ಮಾಡಿ ಅಥವಾ ಬೇರೆ ಖಾತೆಗೆ ಬದಲಿಸಿ.</string>
     <string name="settings_player_cache">ಪ್ಲೇಯರ್ ಕ್ಯಾಶ್</string>
@@ -678,4 +697,48 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">ಗಾತ್ರ</string>
+    <string name="caption_size_preview">ಶೀರ್ಷಿಕೆಗಳು ಹೀಗೆ ಕಾಣುತ್ತವೆ</string>
+    <string name="settings_caption_style">ಶೀರ್ಷಿಕೆ ಶೈಲಿ</string>
+    <string name="settings_caption_style_hint">ವೀಡಿಯೊ ಶೀರ್ಷಿಕೆಗಳ ಗಾತ್ರ, ಬಣ್ಣ ಮತ್ತು ಹಿನ್ನೆಲೆ</string>
+    <string name="caption_text_color">ಪಠ್ಯದ ಬಣ್ಣ</string>
+    <string name="caption_background">ಹಿನ್ನೆಲೆ</string>
+    <string name="caption_background_opacity">ಹಿನ್ನೆಲೆಯ ಅಪಾರದರ್ಶಕತೆ</string>
+    <string name="download_quality_save">ಉಳಿತಾಯ</string>
+    <string name="download_quality_medium">ಮಧ್ಯಮ</string>
+    <string name="download_quality_best">ಅತ್ಯುತ್ತಮ</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows YMusic ನ ಒಂದು ಭಾಗವನ್ನು ನಿರ್ಬಂಧಿಸಿದೆ.</string>
+    <string name="media_engine_unavailable">ಇಲ್ಲಿ ಸಂಗೀತ ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಪ್ಲೇ ಮಾಡಲು ಆಗುವುದಿಲ್ಲ, ಆದರೆ ನೀವು ಇನ್ನೂ ಬ್ರೌಸ್ ಮಾಡಬಹುದು ಮತ್ತು ಹುಡುಕಬಹುದು.</string>
+    <string name="native_blocked_help">ಕೆಲಸದ ಅಥವಾ ಶಾಲೆಯ PC ಯಲ್ಲಿ, YMusic ಗೆ ಅನುಮತಿ ನೀಡಲು ನಿಮ್ಮ ನಿರ್ವಾಹಕರನ್ನು ಕೇಳಿ. ನಿಮ್ಮ ಸ್ವಂತ PC ಯಲ್ಲಿ, Windows Security ಯಲ್ಲಿ Smart App Control ಪರಿಶೀಲಿಸಿ.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">ರಿಫ್ರೆಶ್ ಆಗುತ್ತಿದೆ</string>
+    <string name="a11y_loading">ಲೋಡ್ ಆಗುತ್ತಿದೆ</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">ಎಲ್ಲವನ್ನೂ ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="downloads_action_select">ಆಯ್ಕೆಮಾಡಿ</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ</item>
+        <item quantity="other">%1$d ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">ಪಟ್ಟಿಯಿಂದ %1$d ಡೌನ್‌ಲೋಡ್ ತೆಗೆದುಹಾಕಬೇಕೇ?</item>
+        <item quantity="other">ಪಟ್ಟಿಯಿಂದ %1$d ಡೌನ್‌ಲೋಡ್ ತೆಗೆದುಹಾಕಬೇಕೇ?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">ಪೂರ್ಣಗೊಂಡ ಫೈಲ್‌ಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">%1$d ಫೈಲ್ ಅಳಿಸಬೇಕೇ?</item>
+        <item quantity="other">%1$d ಫೈಲ್‌ಗಳನ್ನು ಅಳಿಸಬೇಕೇ?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">ಅಳಿಸಿದ ಫೈಲ್‌ಗಳನ್ನು ಮರುಪಡೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
+    <string name="downloads_cancel_selected">ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ರದ್ದುಮಾಡಿ</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">%1$d ಡೌನ್‌ಲೋಡ್ ರದ್ದುಮಾಡಬೇಕೇ?</item>
+        <item quantity="other">%1$d ಡೌನ್‌ಲೋಡ್ ರದ್ದುಮಾಡಬೇಕೇ?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">ಇಲ್ಲಿಯವರೆಗೆ ಡೌನ್‌ಲೋಡ್ ಆಗಿರುವುದನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="downloads_cancel_selected_keep">ಇರಿಸಿ</string>
+    <string name="data_dir_unusable">YMusic ತನ್ನ ಡೇಟಾ ಫೋಲ್ಡರ್ %1$s ಅನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ. ಅದು ನೀವು ಬರೆಯಬಹುದಾದ ಫೋಲ್ಡರ್ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ, ನಂತರ YMusic ಅನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ. (%2$s)</string>
 </resources>

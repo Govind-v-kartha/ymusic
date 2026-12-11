@@ -28,8 +28,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,19 +44,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Window
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.imageloader.AsyncImage
+import io.ymusic.player.Player
 import io.ymusic.player.isPlaying
 import io.ymusic.ui.AppGraph
 import io.ymusic.ui.SlimSeekBar
 import io.ymusic.ui.a11yActionLabel
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.badge_live
+import io.ymusic.ui.resources.cd_close
 import io.ymusic.ui.resources.cd_next
 import io.ymusic.ui.resources.cd_open_app
 import io.ymusic.ui.resources.cd_pause
 import io.ymusic.ui.resources.cd_play
 import io.ymusic.ui.resources.cd_previous
-import io.ymusic.ui.resources.cd_stop_dismiss
 import io.ymusic.ui.resources.mini_player_nothing_playing
 import io.ymusic.ui.seekBarA11y
 import io.ymusic.ui.skipSegmentFractions
@@ -78,16 +80,14 @@ import javax.swing.WindowConstants
 /**
  * The tray's notification-style popup: a small always-on-top card near the tray corner with the
  * current media info and transport — art, title/artist, prev / play-pause / next, a seek bar,
- * "open the app", and ✕ = [onDismiss] (end the listening session: clear the queue — which removes
- * the tray — and exit the app when no window is left). Dismisses itself when it loses focus
- * (click-away), like a system notification.
+ * "open the app", and ✕ = [onClose] (closes the popup; playback and the queue carry on). Dismisses
+ * itself when it loses focus (click-away), like a system notification.
  */
 @Composable
 fun ApplicationScope.MiniPlayerWindow(
     graph: AppGraph,
     anchor: Point? = null,
     onOpenApp: () -> Unit,
-    onDismiss: () -> Unit,
     onClose: () -> Unit,
 ) {
     val currentOnClose by rememberUpdatedState(onClose)
@@ -96,9 +96,10 @@ fun ApplicationScope.MiniPlayerWindow(
             ComposeWindow().apply {
                 // No taskbar button on Windows. The type can only be set before the window is shown.
                 if (isWindows) type = java.awt.Window.Type.UTILITY
-                title = "YMusic"
+                title = DevInstance.appTitle
                 isUndecorated = true
                 isTransparent = true
+                if (isWindows) followRendererTransparency()
                 isResizable = false
                 isAlwaysOnTop = true
                 val position = miniPlayerPosition(anchor)
@@ -127,7 +128,7 @@ fun ApplicationScope.MiniPlayerWindow(
             tonalElevation = 6.dp,
             shadowElevation = 8.dp,
         ) {
-            MiniPlayerContent(graph, onOpenApp, onDismiss)
+            MiniPlayerContent(graph, onOpenApp, onClose)
         }
     }
 }
@@ -170,12 +171,10 @@ private fun miniPlayerPosition(anchor: Point?): Point {
 private enum class TrayEdge { Top, Bottom, Left, Right }
 
 @Composable
-private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onDismiss: () -> Unit) {
+private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: () -> Unit) {
     val player = graph.player
-    val status by player.status.collectAsState()
-    val progress by player.progress.collectAsState()
-    val queue by player.queue.collectAsState()
-    val skipSegments by player.skipSegments.collectAsState()
+    val status by player.status.collectAsStateWithLifecycle()
+    val queue by player.queue.collectAsStateWithLifecycle()
     val item = queue.currentItem
     val playing = status.state.isPlaying()
 
@@ -220,54 +219,14 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onDismiss:
             IconButton(onClick = onOpenApp, modifier = Modifier.size(30.dp).a11yActionLabel(stringResource(Res.string.cd_open_app))) {
                 Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(16.dp))
             }
-            IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp).a11yActionLabel(stringResource(Res.string.cd_stop_dismiss))) {
+            IconButton(onClick = onClose, modifier = Modifier.size(30.dp).a11yActionLabel(stringResource(Res.string.cd_close))) {
                 Icon(Icons.Default.Close, null, Modifier.size(16.dp))
             }
         }
 
         Spacer(Modifier.height(6.dp))
 
-        val durationMs = progress.durationMs
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                progress.progressLabel.orEmpty(),
-                fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clearAndSetSemantics {},
-            )
-            SlimSeekBar(
-                fraction = if (durationMs > 0) (progress.positionMs.toFloat() / durationMs) else 0f,
-                enabled = progress.seekable && durationMs > 0,
-                onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                skipFractions = skipSegmentFractions(skipSegments, durationMs),
-                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                fillColor = MaterialTheme.colorScheme.primary,
-                thumbColor = MaterialTheme.colorScheme.primary,
-                thumbSize = 10.dp,
-                barHeight = 22.dp,
-                thumbShadow = 0.dp,
-                a11y = seekBarA11y(progress),
-            )
-            Text(
-                if (progress.durationIsLive) {
-                    stringResource(Res.string.badge_live)
-                } else {
-                    progress.durationLabel ?: "--:--"
-                },
-                fontSize = 10.sp,
-                color = if (progress.highlightDuration) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                modifier = if (progress.durationIsLive && progress.seekable) {
-                    Modifier.clickable(role = Role.Button) { player.seekTo(durationMs.coerceAtLeast(0L)) }
-                } else {
-                    Modifier.clearAndSetSemantics {}
-                },
-            )
-        }
+        TrayProgressRow(player)
 
         Spacer(Modifier.height(2.dp))
 
@@ -298,6 +257,55 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onDismiss:
     }
 }
 
+/** The position row, its own scope: the playhead ticks several times a second while playing. */
+@Composable
+private fun TrayProgressRow(player: Player) {
+    val progress by player.progress.collectAsStateWithLifecycle()
+    val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
+    val durationMs = progress.durationMs
+    val skipFractions = remember(skipSegments, durationMs) { skipSegmentFractions(skipSegments, durationMs) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            progress.progressLabel.orEmpty(),
+            fontSize = 10.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        SlimSeekBar(
+            fraction = if (durationMs > 0) (progress.positionMs.toFloat() / durationMs) else 0f,
+            enabled = progress.seekable && durationMs > 0,
+            onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            skipFractions = skipFractions,
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            fillColor = MaterialTheme.colorScheme.primary,
+            thumbColor = MaterialTheme.colorScheme.primary,
+            thumbSize = 10.dp,
+            barHeight = 22.dp,
+            thumbShadow = 0.dp,
+            a11y = seekBarA11y(progress),
+        )
+        Text(
+            if (progress.durationIsLive) {
+                stringResource(Res.string.badge_live)
+            } else {
+                progress.durationLabel ?: "--:--"
+            },
+            fontSize = 10.sp,
+            color = if (progress.highlightDuration) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = if (progress.durationIsLive && progress.seekable) {
+                Modifier.clickable(role = Role.Button) { player.seekTo(durationMs.coerceAtLeast(0L)) }
+            } else {
+                Modifier.clearAndSetSemantics {}
+            },
+        )
+    }
+}
+
 /**
  * The tray icon, managed straight through AWT — NOT the compose `Tray`, which always attaches a
  * popup menu that macOS then opens on click instead of firing the action. Bare TrayIcon + mouse
@@ -322,7 +330,7 @@ fun PlayerTray(icon: Painter, logger: Logger, menu: PopupMenu?, onClick: (screen
                     *TRAY_SCALES.map { s -> icon.rasterize(kotlin.math.ceil(px * s).toInt()) }.toTypedArray(),
                 )
             }
-            TrayIcon(image, "YMusic").apply {
+            TrayIcon(image, DevInstance.appTitle).apply {
                 addMouseListener(
                     object : MouseAdapter() {
                         // TrayIcon events carry SCREEN coordinates (there is no component space).

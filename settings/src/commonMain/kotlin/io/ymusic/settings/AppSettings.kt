@@ -49,6 +49,17 @@ suspend fun SettingsStore.put(
     value: Int,
 ) = putInt(setting.key, value)
 
+/** A float setting, kept as its decimal string; an unparsable value reads as [default]. */
+data class FloatSetting(val key: String, val default: Float)
+
+fun SettingsStore.flow(setting: FloatSetting): StateFlow<Float> =
+    MappedStateFlow(string(setting.key, "")) { it.toFloatOrNull() ?: setting.default }
+
+suspend fun SettingsStore.put(
+    setting: FloatSetting,
+    value: Float,
+) = putString(setting.key, value.toString())
+
 /**
  * The app language, seeded on first ask: a blank read resolves [default], PERSISTS it, and returns
  * it — from then on the key is never blank and is the single source of truth for every reader (the
@@ -78,17 +89,45 @@ object AppSettings {
     /** The Quick download preset, JSON-encoded by the UI; empty = the UI's default preset. */
     val quickDownloadPreset = StringSetting("download.quickPreset", "")
 
+    /** Video caption text size, a multiplier of the default caption font. */
+    val captionScale = FloatSetting("captions.scale", 1f)
+
+    /** Video caption text color as `RRGGBB`. */
+    val captionTextColor = StringSetting("captions.textColor", "FFFFFF")
+
+    /** Video caption box color as `RRGGBB`, drawn at [captionBackgroundOpacity]. */
+    val captionBackgroundColor = StringSetting("captions.backgroundColor", "000000")
+    val captionBackgroundOpacity = FloatSetting("captions.backgroundOpacity", 0.55f)
+
     /** Player cache size limit in MB; 0 = no cache. The cache also leaves the disk's last 100 MB free. */
     val playerCacheMaxMb = IntSetting("playerCache.maxMb", 2048)
 
     /** UI language override (BCP-47); empty = follow the system locale. */
     val uiLanguage = StringSetting("app.uiLanguage", "")
 
-    /** The main section (Discover / Library / YtMusic) the app reopens on: an AppSection id, 0 = none yet. */
-    val lastSection = IntSetting("app.lastSection", 0)
+    /** The main section (Discover / Library / YtMusic) the app reopens on: an AppSection key, blank = none yet. */
+    val lastSection = StringSetting("nav.lastSection", "")
 
-    /** The Discover tab the app reopens on: a DiscoverTab id, 0 = none yet. */
-    val lastDiscoverTab = IntSetting("app.lastDiscoverTab", 0)
+    /** The rail's state as the user last toggled it, `true` = expanded; blank = never toggled, the window width decides. */
+    val railExpanded = StringSetting("nav.railExpanded", "")
+
+    /** The Discover tab the app reopens on: a DiscoverTab key, blank = none yet. */
+    val lastDiscoverTab = StringSetting("discover.lastTab", "")
+
+    /** Keys no build reads any more; the app deletes them at start. */
+    val retiredKeys = listOf("app.lastSection", "app.lastDiscoverTab", "app.lastLibraryTab", "app.lastYtMusicTab")
+
+    /** The codes of the caption tracks last picked anywhere (Now Playing, download pickers), most recent first. */
+    val recentTranslateLanguages = StringSetSetting("captions.recentTranslateLanguages")
+
+    /** The YT Music tab the app reopens on: a YtMusicTab key, blank = none yet. */
+    val lastYtMusicTab = StringSetting("ytmusic.lastTab", "")
+
+    /** The Library tab the app reopens on: a LibraryTab key, blank = none yet. */
+    val lastLibraryTab = StringSetting("library.lastTab", "")
+
+    /** The folder the Folders tab reopens on: its bucket id in decimal, blank = the root. */
+    val libraryFoldersOpen = StringSetting("library.folders.open", "")
 
     /** A Library list's sort choice, `"<option index>,<1 = descending>"`; blank = the list's default. */
     fun librarySort(id: String) = StringSetting("library.sort.$id", "")
@@ -120,6 +159,9 @@ object AppSettings {
     /** The engine.js / player.js revision last loaded on this device (0 = never): reported before the bundle boots. */
     val lastLoadedEngineJsVer = IntSetting("telemetry.lastLoadedEngineJsVer", 0)
     val lastLoadedPlayerJsVer = IntSetting("telemetry.lastLoadedPlayerJsVer", 0)
+
+    /** The versionCode a blocked native library was last reported for: one event per version, not per launch. */
+    val nativeBlockReportedVersion = IntSetting("telemetry.nativeBlockReportedVersion", 0)
 
     /**
      * Theme: "light" | "dark" | "amoled" (dark on pure black), or empty to follow the system appearance.
@@ -187,14 +229,18 @@ object AppSettings {
      */
     val downloadLocation = StringSetting("download.location", "")
 
-    /** Encode MP3 downloads at the source stream's own bitrate. Off = 320 kbps. */
-    val downloadMp3SourceBitrate = BoolSetting("download.mp3SourceBitrate", false)
-
     /**
      * Skip SponsorBlock segments on YouTube items. Default on; a per-video whitelist still
      * excludes individual videos.
      */
     val sponsorBlockEnabled = BoolSetting("playback.sponsorBlock", true)
+
+    /**
+     * YouTube's Stable volume: playback applies the loudness gain (streams, and files whose measured gain
+     * was stored) and picks YouTube's dynamic-range-compressed track. Downloads and scans store the gain
+     * either way. player.js reads this key over the settings protocol.
+     */
+    val stableVolume = BoolSetting("playback.stableVolume", true)
 
     /**
      * Overlay pictures-per-second on the Now Playing / fullscreen video hole.

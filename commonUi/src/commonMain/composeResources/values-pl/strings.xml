@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Odkrywaj</string>
     <string name="section_yt_music">YT Music</string>
@@ -205,6 +205,13 @@
     <string name="menu_remove_from_playlist">Usuń z playlisty</string>
     <string name="playlist_delete_title">Usunąć playlistę?</string>
     <string name="playlist_delete_message">„%1$s” zostanie usunięta. Utwory pozostaną w bibliotece.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">Usunąć %1$d utwór z playlisty?</item>
+        <item quantity="few">Usunąć %1$d utwory z playlisty?</item>
+        <item quantity="many">Usunąć %1$d utworów z playlisty?</item>
+        <item quantity="other">Usunąć %1$d utworu z playlisty?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Utwory pozostaną w bibliotece.</string>
     <string name="add_to_playlist_new">Nowa playlista…</string>
     <string name="playlist_recent_play">Ostatnio odtwarzane</string>
     <string name="playlist_top_tracks">Najpopularniejsze utwory</string>
@@ -263,7 +270,6 @@
     <string name="settings_debug">Debugowanie</string>
     <string name="settings_show_fps">Pokaż FPS</string>
     <string name="settings_show_fps_hint">Wyświetla liczbę klatek na sekundę na filmie w Teraz odtwarzane. Pomiar zatrzymuje się po pauzie lub opuszczeniu ekranu.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">Licencje open source</string>
     <string name="settings_terms">Warunki i prywatność</string>
     <string name="settings_licenses_intro">YMusic jest oprogramowaniem open source na licencji GNU GPL v3.0. Zawiera następujące komponenty:</string>
@@ -300,6 +306,10 @@
     <string name="cd_search">Szukaj</string>
     <string name="cd_back">Wstecz</string>
     <string name="cd_clear">Wyczyść</string>
+    <string name="cd_voice_search">Wyszukiwanie głosowe</string>
+    <string name="voice_search_press_ok">Naciśnij OK, aby wyszukać głosowo</string>
+    <string name="voice_search_listening">Słucham…</string>
+    <string name="voice_search_missed">Nie udało się rozpoznać. Naciśnij OK, aby spróbować ponownie</string>
     <string name="cd_close">Zamknij</string>
     <string name="cd_more">Więcej</string>
     <string name="cd_collapse">Zwiń</string>
@@ -309,10 +319,14 @@
     <string name="cd_download">Pobierz</string>
     <string name="cd_fullscreen">Pełny ekran</string>
     <string name="cd_exit_fullscreen">Zamknij pełny ekran</string>
+    <string name="cd_show_queue">Pokaż kolejkę</string>
+    <string name="cd_hide_queue">Ukryj kolejkę</string>
     <string name="cd_fit_video">Dopasuj film</string>
     <string name="cd_fill_video">Wypełnij ekran</string>
-    <string name="cd_lock_rotation">Zablokuj obracanie</string>
-    <string name="cd_unlock_rotation">Odblokuj obracanie</string>
+    <string name="cd_screen_rotation">Obracanie ekranu</string>
+    <string name="rotation_lock_landscape">Zablokuj w poziomie</string>
+    <string name="rotation_lock_portrait">Zablokuj w pionie</string>
+    <string name="rotation_free">Swobodne obracanie</string>
     <string name="cd_rewind10">Przewiń 10 sekund do tyłu</string>
     <string name="cd_forward10">Przewiń 10 sekund do przodu</string>
     <string name="cd_repeat_off">Powtarzaj: wyłączone</string>
@@ -421,6 +435,8 @@
     <string name="settings_audio_focus_apps">Wstrzymuj, gdy inne aplikacje odtwarzają dźwięk</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Automatycznie pomijaj sponsorowane fragmenty w filmach YouTube. Możesz to wyłączyć dla filmu w Teraz odtwarzane.</string>
+    <string name="settings_stable_volume">Stabilna głośność</string>
+    <string name="settings_stable_volume_hint">Wyrównuje głośne i ciche fragmenty i odtwarza każdy utwór z podobną głośnością.</string>
     <string name="sponsor_block_included">SponsorBlock włączony dla tego filmu</string>
     <string name="sponsor_block_excluded">SponsorBlock wyłączony dla tego filmu</string>
     <string name="settings_sound">Dźwięk</string>
@@ -465,11 +481,9 @@
     <string name="download_more_qualities">+%1$d więcej</string>
     <string name="download_down_to">aż do %1$s</string>
     <string name="download_less">Mniej</string>
-    <string name="download_webm_detail">WebM · oryginalny strumień</string>
+    <string name="download_webm_detail">Opus · oryginalny strumień</string>
     <string name="download_m4a_detail">AAC · oryginalny strumień</string>
-    <string name="download_mp3_detail">%1$d kbps · działa wszędzie</string>
-    <string name="settings_mp3_source_bitrate">Pobieraj MP3 w oryginalnej przepływności</string>
-    <string name="settings_mp3_source_bitrate_hint">Koduj MP3 w około 256 kbps (zmienna przepływność) zamiast 320 kbps. Mniejsze pliki, ta sama jakość.</string>
+    <string name="download_mp3_detail">Działa wszędzie</string>
     <string name="download_audio_track">Ścieżka dźwiękowa</string>
     <string name="download_captions">Napisy</string>
     <string name="download_captions_off">Wył.</string>
@@ -496,7 +510,7 @@
     <string name="download_no_subtitles">Brak dostępnych</string>
     <string name="dialog_ok_done">Gotowe</string>
     <string name="download_captions_as_lyrics">%1$s · jako tekst utworu</string>
-    <string name="download_lyrics_note">MP3 zachowuje napisy jako tekst utworu, wyświetlany przez odtwarzacze, które go obsługują.</string>
+    <string name="download_lyrics_note">Ten format zachowuje napisy jako tekst utworu, wyświetlany przez odtwarzacze, które go obsługują.</string>
     <string name="download_caption_translated">%1$s (tłumaczenie automatyczne)</string>
     <string name="download_live_unsupported">Nie można pobrać filmu NA ŻYWO</string>
     <string name="download_save_quick">Zapisz jako Szybkie pobieranie</string>
@@ -549,6 +563,13 @@
     <string name="dialog_ok">OK</string>
     <string name="folder_picker_disabled">Systemowa aplikacja Pliki jest wyłączona. Włącz ją, aby wybrać folder.</string>
     <string name="folder_picker_open_settings">Otwórz ustawienia</string>
+    <string name="folder_picker_title">Wybierz folder z muzyką</string>
+    <string name="folder_picker_use_folder">Użyj tego folderu</string>
+    <string name="folder_picker_empty">Brak folderów</string>
+    <string name="folder_picker_storage_denied">Aby wybrać folder, zezwól w ustawieniach na dostęp do plików muzycznych.</string>
+    <string name="folder_picker_companion_message">To urządzenie nie ma narzędzia do wybierania folderów. Aby wybierać foldery, pobierz z tego linku i zainstaluj YMusic Files – małą aplikację pomocniczą dla YMusic – a potem spróbuj ponownie.</string>
+    <string name="folder_picker_companion_update">YMusic Files wymaga aktualizacji, aby działać z tą wersją YMusic. Pobierz z tego linku i zainstaluj najnowszą wersję, a potem spróbuj ponownie.</string>
+    <string name="folder_picker_companion_open">Otwórz link</string>
     <string name="folder_picker_missing">To urządzenie nie ma narzędzia do wyboru folderu, więc nie można wybrać folderu.</string>
     <string name="error_supervised_account">To konto Google jest nadzorowane, więc nie można tu korzystać z YouTube. Wyloguj się lub przełącz na inne konto.</string>
     <string name="settings_player_cache">Pamięć podręczna odtwarzacza</string>
@@ -694,4 +715,56 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Rozmiar</string>
+    <string name="caption_size_preview">Napisy będą wyglądać tak</string>
+    <string name="settings_caption_style">Styl napisów</string>
+    <string name="settings_caption_style_hint">Rozmiar, kolor i tło napisów wideo</string>
+    <string name="caption_text_color">Kolor tekstu</string>
+    <string name="caption_background">Tło</string>
+    <string name="caption_background_opacity">Krycie tła</string>
+    <string name="download_quality_save">Oszczędna</string>
+    <string name="download_quality_medium">Średnia</string>
+    <string name="download_quality_best">Najlepsza</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">System Windows zablokował część aplikacji YMusic.</string>
+    <string name="media_engine_unavailable">Muzyki i filmów nie można tu odtwarzać, ale nadal możesz przeglądać i wyszukiwać.</string>
+    <string name="native_blocked_help">Na komputerze służbowym lub szkolnym poproś administratora o zezwolenie na YMusic. Na własnym komputerze sprawdź Smart App Control w Zabezpieczeniach Windows.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Odświeżanie</string>
+    <string name="a11y_loading">Ładowanie</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Zaznacz wszystko</string>
+    <string name="downloads_action_select">Zaznacz</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">Zaznaczono: %1$d</item>
+        <item quantity="few">Zaznaczono: %1$d</item>
+        <item quantity="many">Zaznaczono: %1$d</item>
+        <item quantity="other">Zaznaczono: %1$d</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">Usunąć %1$d pobieranie z listy?</item>
+        <item quantity="few">Usunąć %1$d pobierania z listy?</item>
+        <item quantity="many">Usunąć %1$d pobierań z listy?</item>
+        <item quantity="other">Usunąć %1$d pobierania z listy?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Ukończone pliki pozostaną na tym urządzeniu.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">Usunąć %1$d plik?</item>
+        <item quantity="few">Usunąć %1$d pliki?</item>
+        <item quantity="many">Usunąć %1$d plików?</item>
+        <item quantity="other">Usunąć %1$d pliku?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Usuniętych plików nie można odzyskać.</string>
+    <string name="downloads_cancel_selected">Anuluj pobieranie</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">Anulować %1$d pobieranie?</item>
+        <item quantity="few">Anulować %1$d pobierania?</item>
+        <item quantity="many">Anulować %1$d pobierań?</item>
+        <item quantity="other">Anulować %1$d pobierania?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Dotąd pobrane dane zostaną usunięte.</string>
+    <string name="downloads_cancel_selected_keep">Zachowaj</string>
+    <string name="data_dir_unusable">YMusic nie może otworzyć swojego folderu danych, %1$s. Upewnij się, że to folder, w którym możesz zapisywać, a następnie ponownie otwórz YMusic. (%2$s)</string>
 </resources>

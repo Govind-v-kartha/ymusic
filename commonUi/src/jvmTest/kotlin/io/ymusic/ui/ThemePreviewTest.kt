@@ -16,6 +16,7 @@ import io.ymusic.personal.PersonalDarkPalette
 import io.ymusic.personal.PersonalLightPalette
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.QueueState
+import io.ymusic.settings.InMemorySettingsStore
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.io.File
@@ -82,7 +83,7 @@ class ThemePreviewTest {
             // 1. Home / App screen
             runComposeUiTest {
                 setContent {
-                    val graph = AppGraph(engines = engines, player = player, playerSurface = {})
+                    val graph = AppGraph(engines = engines, player = player, playerSurface = {}, settings = InMemorySettingsStore())
                     YMusicTheme(palette) {
                         Box(Modifier.requiredSize(400.dp, 800.dp)) {
                             App(graph)
@@ -96,7 +97,7 @@ class ThemePreviewTest {
             // 2. Player screen
             runComposeUiTest {
                 setContent {
-                    val graph = AppGraph(engines = engines, player = player, playerSurface = {})
+                    val graph = AppGraph(engines = engines, player = player, playerSurface = {}, settings = InMemorySettingsStore())
                     val coordinator = PlaybackCoordinator(graph, rememberCoroutineScope())
                     YMusicTheme(palette) {
                         Box(Modifier.requiredSize(400.dp, 800.dp)) {
@@ -111,7 +112,7 @@ class ThemePreviewTest {
             // 3. Queue screen
             runComposeUiTest {
                 setContent {
-                    val graph = AppGraph(engines = engines, player = player, playerSurface = {})
+                    val graph = AppGraph(engines = engines, player = player, playerSurface = {}, settings = InMemorySettingsStore())
                     val coordinator = PlaybackCoordinator(graph, rememberCoroutineScope())
                     YMusicTheme(palette) {
                         Box(Modifier.requiredSize(400.dp, 800.dp)) {
@@ -126,7 +127,7 @@ class ThemePreviewTest {
             // 4. Settings screen
             runComposeUiTest {
                 setContent {
-                    val graph = AppGraph(engines = engines, player = player, playerSurface = {})
+                    val graph = AppGraph(engines = engines, player = player, playerSurface = {}, settings = InMemorySettingsStore())
                     YMusicTheme(palette) {
                         Box(Modifier.requiredSize(400.dp, 800.dp)) {
                             SettingsScreen(graph)
@@ -140,7 +141,7 @@ class ThemePreviewTest {
             // 5. Search screen
             runComposeUiTest {
                 setContent {
-                    val graph = AppGraph(engines = engines, player = player, playerSurface = {})
+                    val graph = AppGraph(engines = engines, player = player, playerSurface = {}, settings = InMemorySettingsStore())
                     val coordinator = PlaybackCoordinator(graph, rememberCoroutineScope())
                     YMusicTheme(palette) {
                         Box(Modifier.requiredSize(400.dp, 800.dp)) {

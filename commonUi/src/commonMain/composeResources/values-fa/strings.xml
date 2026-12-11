@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">کاوش</string>
     <string name="section_yt_music">YT Music</string>
@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">حذف از لیست پخش</string>
     <string name="playlist_delete_title">لیست پخش حذف شود؟</string>
     <string name="playlist_delete_message">«%1$s» حذف می‌شود. آهنگ‌ها در کتابخانه شما می‌مانند.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">%1$d آهنگ از لیست پخش حذف شود؟</item>
+        <item quantity="other">%1$d آهنگ از لیست پخش حذف شود؟</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">آهنگ‌ها در کتابخانه شما می‌مانند.</string>
     <string name="add_to_playlist_new">لیست پخش جدید…</string>
     <string name="playlist_recent_play">پخش‌های اخیر</string>
     <string name="playlist_top_tracks">آهنگ‌های برتر</string>
@@ -255,7 +260,6 @@
     <string name="settings_debug">اشکال‌زدایی</string>
     <string name="settings_show_fps">نمایش FPS</string>
     <string name="settings_show_fps_hint">نمایش تعداد فریم در ثانیه روی ویدیوی در حال پخش. نمونه‌برداری هنگام توقف یا خروج از آن صفحه متوقف می‌شود.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">مجوزهای متن‌باز</string>
     <string name="settings_terms">شرایط و حریم خصوصی</string>
     <string name="settings_licenses_intro">YMusic متن‌باز و تحت مجوز GNU GPL v3.0 است. این برنامه شامل این اجزا است:</string>
@@ -292,6 +296,10 @@
     <string name="cd_search">جستجو</string>
     <string name="cd_back">بازگشت</string>
     <string name="cd_clear">پاک کردن</string>
+    <string name="cd_voice_search">جستجوی صوتی</string>
+    <string name="voice_search_press_ok">برای جستجوی صوتی، OK را فشار دهید</string>
+    <string name="voice_search_listening">درحال گوش دادن…</string>
+    <string name="voice_search_missed">متوجه نشدیم. برای امتحان دوباره، OK را فشار دهید</string>
     <string name="cd_close">بستن</string>
     <string name="cd_more">بیشتر</string>
     <string name="cd_collapse">جمع کردن</string>
@@ -301,10 +309,14 @@
     <string name="cd_download">دانلود</string>
     <string name="cd_fullscreen">تمام‌صفحه</string>
     <string name="cd_exit_fullscreen">خروج از تمام‌صفحه</string>
+    <string name="cd_show_queue">نمایش صف</string>
+    <string name="cd_hide_queue">پنهان کردن صف</string>
     <string name="cd_fit_video">متناسب با ویدیو</string>
     <string name="cd_fill_video">پر کردن صفحه</string>
-    <string name="cd_lock_rotation">قفل چرخش</string>
-    <string name="cd_unlock_rotation">باز کردن قفل چرخش</string>
+    <string name="cd_screen_rotation">چرخش صفحه</string>
+    <string name="rotation_lock_landscape">قفل در حالت افقی</string>
+    <string name="rotation_lock_portrait">قفل در حالت عمودی</string>
+    <string name="rotation_free">چرخش آزاد</string>
     <string name="cd_rewind10">10 ثانیه عقب</string>
     <string name="cd_forward10">10 ثانیه جلو</string>
     <string name="cd_repeat_off">تکرار: خاموش</string>
@@ -413,6 +425,8 @@
     <string name="settings_audio_focus_apps">توقف هنگام پخش صدا توسط برنامه‌های دیگر</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">رد کردن خودکار بخش‌های تبلیغاتی اسپانسر در ویدیوهای YouTube. برای هر ویدیو از صفحه پخش قابل خاموش کردن است.</string>
+    <string name="settings_stable_volume">صدای پایدار</string>
+    <string name="settings_stable_volume_hint">بخش‌های بلند و آرام را هم‌سطح می‌کند و هر آهنگ را با بلندی صدای مشابهی پخش می‌کند.</string>
     <string name="sponsor_block_included">SponsorBlock برای این ویدیو فعال شد</string>
     <string name="sponsor_block_excluded">SponsorBlock برای این ویدیو غیرفعال شد</string>
     <string name="settings_sound">صدا</string>
@@ -457,11 +471,9 @@
     <string name="download_more_qualities">+%1$d مورد دیگر</string>
     <string name="download_down_to">تا %1$s</string>
     <string name="download_less">کمتر</string>
-    <string name="download_webm_detail">WebM · جریان اصلی</string>
+    <string name="download_webm_detail">Opus · جریان اصلی</string>
     <string name="download_m4a_detail">AAC · جریان اصلی</string>
-    <string name="download_mp3_detail">%1$d kbps · همه‌جا پخش می‌شود</string>
-    <string name="settings_mp3_source_bitrate">دانلود MP3 با نرخ بیت اصلی</string>
-    <string name="settings_mp3_source_bitrate_hint">MP3 را به‌جای 320 kbps با حدود 256 kbps (نرخ بیت متغیر) رمزگذاری کن. فایل‌های کوچک‌تر، همان کیفیت.</string>
+    <string name="download_mp3_detail">همه‌جا پخش می‌شود</string>
     <string name="download_audio_track">تراک صوتی</string>
     <string name="download_captions">زیرنویس</string>
     <string name="download_captions_off">خاموش</string>
@@ -488,7 +500,7 @@
     <string name="download_no_subtitles">موردی موجود نیست</string>
     <string name="dialog_ok_done">انجام شد</string>
     <string name="download_captions_as_lyrics">%1$s · به‌عنوان متن ترانه</string>
-    <string name="download_lyrics_note">MP3 زیرنویس‌ها را به‌عنوان متن ترانه نگه می‌دارد که در پخش‌کننده‌های پشتیبانی‌کننده نمایش داده می‌شود.</string>
+    <string name="download_lyrics_note">این قالب زیرنویس‌ها را به‌عنوان متن ترانه نگه می‌دارد که در پخش‌کننده‌های پشتیبانی‌کننده نمایش داده می‌شود.</string>
     <string name="download_caption_translated">%1$s (ترجمه خودکار)</string>
     <string name="download_live_unsupported">ویدیوی زنده قابل دانلود نیست</string>
     <string name="download_save_quick">ذخیره به‌عنوان دانلود سریع</string>
@@ -533,6 +545,13 @@
     <string name="dialog_ok">تأیید</string>
     <string name="folder_picker_disabled">برنامه «فایل‌ها»ی سیستم خاموش است. برای انتخاب پوشه آن را روشن کنید.</string>
     <string name="folder_picker_open_settings">باز کردن تنظیمات</string>
+    <string name="folder_picker_title">یک پوشه موسیقی انتخاب کنید</string>
+    <string name="folder_picker_use_folder">استفاده از این پوشه</string>
+    <string name="folder_picker_empty">پوشه‌ای اینجا نیست</string>
+    <string name="folder_picker_storage_denied">برای انتخاب پوشه، در تنظیمات اجازه دسترسی به فایل‌های موسیقی را بدهید.</string>
+    <string name="folder_picker_companion_message">این دستگاه انتخابگر پوشه ندارد. برای انتخاب پوشه، YMusic Files را که یک برنامه کمکی کوچک برای YMusic است از این پیوند بارگیری و نصب کنید و دوباره امتحان کنید.</string>
+    <string name="folder_picker_companion_update">YMusic Files برای کار با این نسخه از YMusic باید به‌روز شود. جدیدترین نسخه را از این پیوند بارگیری و نصب کنید و دوباره امتحان کنید.</string>
+    <string name="folder_picker_companion_open">باز کردن پیوند</string>
     <string name="folder_picker_missing">این دستگاه انتخابگر پوشه ندارد، بنابراین نمی‌توان پوشه‌ای انتخاب کرد.</string>
     <string name="error_supervised_account">این حساب Google تحت نظارت است، بنابراین YouTube در اینجا قابل استفاده نیست. از سیستم خارج شوید یا به حساب دیگری بروید.</string>
     <string name="settings_player_cache">حافظه پنهان پخش‌کننده</string>
@@ -678,4 +697,48 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">اندازه</string>
+    <string name="caption_size_preview">زیرنویس‌ها این‌گونه دیده می‌شوند</string>
+    <string name="settings_caption_style">سبک زیرنویس</string>
+    <string name="settings_caption_style_hint">اندازه، رنگ و پس‌زمینه زیرنویس ویدیو</string>
+    <string name="caption_text_color">رنگ متن</string>
+    <string name="caption_background">پس‌زمینه</string>
+    <string name="caption_background_opacity">کدری پس‌زمینه</string>
+    <string name="download_quality_save">کم‌حجم</string>
+    <string name="download_quality_medium">متوسط</string>
+    <string name="download_quality_best">بهترین</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">ویندوز بخشی از YMusic را مسدود کرده است.</string>
+    <string name="media_engine_unavailable">موسیقی و ویدیوها اینجا پخش نمی‌شوند، اما همچنان می‌توانید مرور و جستجو کنید.</string>
+    <string name="native_blocked_help">در رایانهٔ محل کار یا مدرسه، از سرپرست سیستم بخواهید YMusic را مجاز کند. در رایانهٔ شخصی خود، Smart App Control را در Windows Security بررسی کنید.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">در حال تازه‌سازی</string>
+    <string name="a11y_loading">در حال بارگیری</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">انتخاب همه</string>
+    <string name="downloads_action_select">انتخاب</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d مورد انتخاب شد</item>
+        <item quantity="other">%1$d مورد انتخاب شد</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">%1$d دانلود از لیست حذف شود؟</item>
+        <item quantity="other">%1$d دانلود از لیست حذف شود؟</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">فایل‌های تکمیل‌شده روی این دستگاه می‌مانند.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">%1$d فایل حذف شود؟</item>
+        <item quantity="other">%1$d فایل حذف شود؟</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">فایل‌های حذف‌شده قابل بازیابی نیستند.</string>
+    <string name="downloads_cancel_selected">لغو دانلودها</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">%1$d دانلود لغو شود؟</item>
+        <item quantity="other">%1$d دانلود لغو شود؟</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">آنچه تاکنون دانلود شده حذف می‌شود.</string>
+    <string name="downloads_cancel_selected_keep">نگه داشتن</string>
+    <string name="data_dir_unusable">YMusic نمی‌تواند پوشهٔ داده‌های خود، %1$s، را باز کند. مطمئن شوید که پوشه‌ای است که می‌توانید در آن بنویسید، سپس دوباره YMusic را باز کنید. (%2$s)</string>
 </resources>

@@ -37,6 +37,12 @@ actual object MseHostNative {
     actual external fun frames(handle: Long): Int
 
     @JvmStatic
+    actual external fun droppedFrames(handle: Long): Int
+
+    @JvmStatic
+    actual external fun videoDecoder(handle: Long): String
+
+    @JvmStatic
     actual external fun samplesPlayed(handle: Long): Long
 
     actual fun copyFrame(handle: Long, afterGen: Int): NativeMseFrame? {
@@ -82,6 +88,9 @@ actual object MseHostNative {
 
     @JvmStatic
     actual external fun pcmLevels(handle: Long, out: FloatArray): Int
+
+    @JvmStatic
+    actual external fun setVideoHidden(handle: Long, hidden: Boolean)
 
     @JvmStatic
     external fun audioSessionId(handle: Long): Int

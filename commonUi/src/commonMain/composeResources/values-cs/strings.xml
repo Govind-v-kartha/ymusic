@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Objevovat</string>
     <string name="section_yt_music">YT Music</string>
@@ -205,6 +205,13 @@
     <string name="menu_remove_from_playlist">Odebrat z playlistu</string>
     <string name="playlist_delete_title">Smazat playlist?</string>
     <string name="playlist_delete_message">„%1$s“ bude odstraněn. Skladby zůstanou ve vaší knihovně.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">Odebrat %1$d skladbu z playlistu?</item>
+        <item quantity="few">Odebrat %1$d skladby z playlistu?</item>
+        <item quantity="many">Odebrat %1$d skladby z playlistu?</item>
+        <item quantity="other">Odebrat %1$d skladeb z playlistu?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Skladby zůstanou ve vaší knihovně.</string>
     <string name="add_to_playlist_new">Nový playlist…</string>
     <string name="playlist_recent_play">Nedávno přehrané</string>
     <string name="playlist_top_tracks">Nejpřehrávanější skladby</string>
@@ -263,7 +270,6 @@
     <string name="settings_debug">Ladění</string>
     <string name="settings_show_fps">Zobrazit FPS</string>
     <string name="settings_show_fps_hint">Zobrazí počet snímků za sekundu přes video v Právě hraje. Měření se zastaví při pozastavení nebo opuštění obrazovky.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">Licence open source</string>
     <string name="settings_terms">Podmínky a soukromí</string>
     <string name="settings_licenses_intro">YMusic je open source pod licencí GNU GPL v3.0. Obsahuje tyto komponenty:</string>
@@ -300,6 +306,10 @@
     <string name="cd_search">Hledat</string>
     <string name="cd_back">Zpět</string>
     <string name="cd_clear">Vymazat</string>
+    <string name="cd_voice_search">Hledat hlasem</string>
+    <string name="voice_search_press_ok">Stisknutím OK vyhledáte hlasem</string>
+    <string name="voice_search_listening">Poslouchám…</string>
+    <string name="voice_search_missed">Nerozuměl jsem. Stisknutím OK to zkuste znovu</string>
     <string name="cd_close">Zavřít</string>
     <string name="cd_more">Více</string>
     <string name="cd_collapse">Sbalit</string>
@@ -309,10 +319,14 @@
     <string name="cd_download">Stáhnout</string>
     <string name="cd_fullscreen">Celá obrazovka</string>
     <string name="cd_exit_fullscreen">Ukončit celou obrazovku</string>
+    <string name="cd_show_queue">Zobrazit frontu</string>
+    <string name="cd_hide_queue">Skrýt frontu</string>
     <string name="cd_fit_video">Přizpůsobit video</string>
     <string name="cd_fill_video">Vyplnit obrazovku</string>
-    <string name="cd_lock_rotation">Uzamknout otáčení</string>
-    <string name="cd_unlock_rotation">Odemknout otáčení</string>
+    <string name="cd_screen_rotation">Otáčení obrazovky</string>
+    <string name="rotation_lock_landscape">Zamknout na šířku</string>
+    <string name="rotation_lock_portrait">Zamknout na výšku</string>
+    <string name="rotation_free">Volné otáčení</string>
     <string name="cd_rewind10">Přetočit o 10 sekund zpět</string>
     <string name="cd_forward10">Přetočit o 10 sekund vpřed</string>
     <string name="cd_repeat_off">Opakovat: vypnuto</string>
@@ -421,6 +435,8 @@
     <string name="settings_audio_focus_apps">Pozastavit, když jiné aplikace přehrávají zvuk</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Automaticky přeskakovat sponzorované úseky ve videích YouTube. Pro konkrétní video to lze vypnout v Právě hraje.</string>
+    <string name="settings_stable_volume">Stabilní hlasitost</string>
+    <string name="settings_stable_volume_hint">Vyrovnává hlasité a tiché pasáže a přehrává každou skladbu s podobnou hlasitostí.</string>
     <string name="sponsor_block_included">SponsorBlock je pro toto video zapnutý</string>
     <string name="sponsor_block_excluded">SponsorBlock je pro toto video vypnutý</string>
     <string name="settings_sound">Zvuk</string>
@@ -465,11 +481,9 @@
     <string name="download_more_qualities">+%1$d další</string>
     <string name="download_down_to">až po %1$s</string>
     <string name="download_less">Méně</string>
-    <string name="download_webm_detail">WebM · původní stream</string>
+    <string name="download_webm_detail">Opus · původní stream</string>
     <string name="download_m4a_detail">AAC · původní stream</string>
-    <string name="download_mp3_detail">%1$d kbps · přehraje se všude</string>
-    <string name="settings_mp3_source_bitrate">Stahovat MP3 v původním datovém toku</string>
-    <string name="settings_mp3_source_bitrate_hint">Kódovat MP3 přibližně v 256 kbps (proměnný datový tok) místo 320 kbps. Menší soubory, stejná kvalita.</string>
+    <string name="download_mp3_detail">Přehraje se všude</string>
     <string name="download_audio_track">Zvuková stopa</string>
     <string name="download_captions">Titulky</string>
     <string name="download_captions_off">Vyp.</string>
@@ -496,7 +510,7 @@
     <string name="download_no_subtitles">Nejsou k dispozici</string>
     <string name="dialog_ok_done">Hotovo</string>
     <string name="download_captions_as_lyrics">%1$s · jako text písně</string>
-    <string name="download_lyrics_note">MP3 uchová titulky jako text písně, který zobrazí přehrávače podporující texty.</string>
+    <string name="download_lyrics_note">Tento formát uchová titulky jako text písně, který zobrazí přehrávače podporující texty.</string>
     <string name="download_caption_translated">%1$s (automaticky přeloženo)</string>
     <string name="download_live_unsupported">Video ŽIVĚ nelze stáhnout</string>
     <string name="download_save_quick">Uložit jako Rychlé stažení</string>
@@ -549,6 +563,13 @@
     <string name="dialog_ok">OK</string>
     <string name="folder_picker_disabled">Systémová aplikace Soubory je vypnutá. Zapněte ji, abyste mohli vybrat složku.</string>
     <string name="folder_picker_open_settings">Otevřít nastavení</string>
+    <string name="folder_picker_title">Vyberte hudební složku</string>
+    <string name="folder_picker_use_folder">Použít tuto složku</string>
+    <string name="folder_picker_empty">Žádné složky</string>
+    <string name="folder_picker_storage_denied">Chcete-li vybrat složku, povolte v nastavení přístup k hudebním souborům.</string>
+    <string name="folder_picker_companion_message">Toto zařízení nemá výběr složek. Chcete-li vybírat složky, stáhněte a nainstalujte z tohoto odkazu YMusic Files, malého pomocníka pro YMusic, a zkuste to znovu.</string>
+    <string name="folder_picker_companion_update">YMusic Files je potřeba aktualizovat, aby fungoval s touto verzí YMusic. Stáhněte a nainstalujte nejnovější verzi z tohoto odkazu a zkuste to znovu.</string>
+    <string name="folder_picker_companion_open">Otevřít odkaz</string>
     <string name="folder_picker_missing">Toto zařízení nemá výběr složek, takže složku nelze vybrat.</string>
     <string name="error_supervised_account">Tento účet Google je pod dohledem, takže zde YouTube nelze používat. Odhlaste se nebo přepněte na jiný účet.</string>
     <string name="settings_player_cache">Mezipaměť přehrávače</string>
@@ -694,4 +715,56 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Velikost</string>
+    <string name="caption_size_preview">Titulky budou vypadat takto</string>
+    <string name="settings_caption_style">Styl titulků</string>
+    <string name="settings_caption_style_hint">Velikost, barva a pozadí titulků videa</string>
+    <string name="caption_text_color">Barva textu</string>
+    <string name="caption_background">Pozadí</string>
+    <string name="caption_background_opacity">Neprůhlednost pozadí</string>
+    <string name="download_quality_save">Úsporná</string>
+    <string name="download_quality_medium">Střední</string>
+    <string name="download_quality_best">Nejlepší</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Systém Windows zablokoval část aplikace YMusic.</string>
+    <string name="media_engine_unavailable">Hudbu a videa tady nelze přehrát, ale dál můžete procházet a vyhledávat.</string>
+    <string name="native_blocked_help">Na pracovním nebo školním počítači požádejte správce, aby YMusic povolil. Na vlastním počítači zkontrolujte Smart App Control v Zabezpečení Windows.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Obnovování</string>
+    <string name="a11y_loading">Načítání</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Vybrat vše</string>
+    <string name="downloads_action_select">Vybrat</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">Vybráno: %1$d</item>
+        <item quantity="few">Vybráno: %1$d</item>
+        <item quantity="many">Vybráno: %1$d</item>
+        <item quantity="other">Vybráno: %1$d</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">Odebrat ze seznamu %1$d stahování?</item>
+        <item quantity="few">Odebrat ze seznamu %1$d stahování?</item>
+        <item quantity="many">Odebrat ze seznamu %1$d stahování?</item>
+        <item quantity="other">Odebrat ze seznamu %1$d stahování?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Dokončené soubory zůstanou v tomto zařízení.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">Smazat %1$d soubor?</item>
+        <item quantity="few">Smazat %1$d soubory?</item>
+        <item quantity="many">Smazat %1$d souboru?</item>
+        <item quantity="other">Smazat %1$d souborů?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Smazané soubory nelze obnovit.</string>
+    <string name="downloads_cancel_selected">Zrušit stahování</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">Zrušit %1$d stahování?</item>
+        <item quantity="few">Zrušit %1$d stahování?</item>
+        <item quantity="many">Zrušit %1$d stahování?</item>
+        <item quantity="other">Zrušit %1$d stahování?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Dosud stažená data budou smazána.</string>
+    <string name="downloads_cancel_selected_keep">Ponechat</string>
+    <string name="data_dir_unusable">YMusic nemůže otevřít svou složku s daty, %1$s. Ujistěte se, že je to složka, do které můžete zapisovat, a pak YMusic otevřete znovu. (%2$s)</string>
 </resources>

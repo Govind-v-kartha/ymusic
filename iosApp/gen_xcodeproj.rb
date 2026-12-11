@@ -4,10 +4,6 @@
 # (:commonUi:embedAndSignAppleFrameworkForXcode, -PkmpTargets=all so iosArm64 is configured on this
 # Intel host); Xcode compiles iosApp/iOSApp.swift, which hosts MainViewControllerKt.MainViewController.
 #
-# REQUIRES XCODE 16+ (iOS 18 SDK): Compose Multiplatform 1.11.1's ui-uikit links against
-# UIViewLayoutRegion (iOS 18), which is absent from Xcode 15.3's iOS 17.4 SDK. The Kotlin side
-# compiles for arm64 on any Xcode; only the framework LINK needs the iOS 18 SDK.
-#
 #   ruby gen_xcodeproj.rb
 require "xcodeproj"
 
@@ -49,9 +45,7 @@ gradle_phase.shell_script = <<~SH
   SIGN_ID="${EXPANDED_CODE_SIGN_IDENTITY:-}"
   unset EXPANDED_CODE_SIGN_IDENTITY
   # -PkmpTargets=all so iosArm64 / iosSimulatorArm64 are configured even on this Intel host.
-  # -PiosAllowUndefined=true lets Compose 1.11.1's iOS 26 symbols link on an older Xcode
-  # (@available-guarded, so unused below iOS 26). Drop it once building with Xcode 26.
-  ./gradlew --no-daemon :iosAppKotlin:embedAndSignAppleFrameworkForXcode -PkmpTargets=all -PiosAllowUndefined=true
+  ./gradlew --no-daemon :iosAppKotlin:embedAndSignAppleFrameworkForXcode -PkmpTargets=all
   FW="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/YMusicApp.framework"
   if [ -n "$SIGN_ID" ] && [ "$SIGN_ID" != "-" ] && [ -d "$FW" ]; then
     /usr/bin/codesign --force --sign "$SIGN_ID" --timestamp=none "$FW"
@@ -59,14 +53,17 @@ gradle_phase.shell_script = <<~SH
 SH
 target.build_phases.unshift(target.build_phases.delete(gradle_phase))
 
-# Last, after Info.plist is processed: the version name is gradle.properties' ymusic.versionName,
-# shared with Android and desktop.
-version_phase = target.new_shell_script_build_phase("Stamp version name from gradle.properties")
+# Last, after Info.plist is processed: the version is gradle.properties' ymusic.versionName and
+# ymusic.versionCode, shared with Android and desktop.
+version_phase = target.new_shell_script_build_phase("Stamp version from gradle.properties")
 version_phase.shell_script = <<~'SH'
 set -e
 v=$(sed -n 's/^ymusic\.versionName=//p' "$SRCROOT/../gradle.properties")
+c=$(sed -n 's/^ymusic\.versionCode=//p' "$SRCROOT/../gradle.properties")
 [ -n "$v" ] || { echo "error: ymusic.versionName missing from gradle.properties"; exit 1; }
+[ -n "$c" ] || { echo "error: ymusic.versionCode missing from gradle.properties"; exit 1; }
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $v" "$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $c" "$TARGET_BUILD_DIR/$INFOPLIST_PATH"
 SH
 
 target.build_configurations.each do |config|
@@ -83,7 +80,7 @@ target.build_configurations.each do |config|
   s["ONLY_ACTIVE_ARCH"] = "YES"
   s["ASSETCATALOG_COMPILER_APPICON_NAME"] = "AppIcon"
   s["ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS"] = "NO"
-  # Compose MP has no iosX64, so the simulator path is arm64-only (Apple-Silicon hosts).
+  # No iosX64 target: the simulator path is arm64-only (Apple-Silicon hosts).
   s["FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]"] = "$(SRCROOT)/../commonUi/build/bin/iosArm64/debugFramework"
   s["FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]"] = "$(SRCROOT)/../commonUi/build/bin/iosSimulatorArm64/debugFramework"
   s["OTHER_LDFLAGS"] = "-framework YMusicApp"

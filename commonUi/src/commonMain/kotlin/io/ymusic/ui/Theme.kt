@@ -202,9 +202,9 @@ internal val ChipTextSize = 13.5.sp
 /**
  * The spacing scale: every layout spacing (margins, gaps, paddings between elements) is one of
  * these steps — component-internal geometry (pill insets, badge chrome, the 5dp stack tab) is
- * shape, not rhythm, and stays free. Feed layout bands live in `feedLayoutFor`: `<400dp` square
- * list, `400–469` 16:9 list, `≥470` grid — the fewest columns keeping cards ≤324dp wide
- * (`gridColumnsFor`; 3 columns from 690dp).
+ * shape, not rhythm, and stays free. Feed layout bands live in `feedLayoutFor`: `<320dp` square
+ * list, 16:9 list up to `FEED_GRID_MIN_WIDTH` (580dp, two 270dp cards), then the grid — the most
+ * columns keeping cards ≥270dp wide (`gridColumnsFor`; 3 columns from 890dp).
  */
 object DesignSpacing {
     val Space2 = 2.dp
@@ -220,6 +220,11 @@ object DesignSpacing {
 
     /** Window edge margin, expanded (`≥840dp`) windows. */
     val MarginExpanded = Space24
+
+    /** Navigation rail widths. Off the step scale: collapsed fits a 48dp target plus 12dp each side,
+     *  expanded is wide enough for a 16:9 picture over the section labels. */
+    val RailCollapsedWidth = 72.dp
+    val RailExpandedWidth = 280.dp
 
     /** Between grid cards (expanded windows; mobile-class uses [Space8]). */
     val Gutter = Space16
@@ -308,9 +313,19 @@ fun YMusicTheme(palette: DesignPalette, content: @Composable () -> Unit) {
         SyncSystemBars(palette.isDark)
         MaterialTheme(colorScheme = scheme) {
             // No root Surface sets it, so an uncolored Text would fall back to black in dark theme.
-            CompositionLocalProvider(LocalContentColor provides palette.Ink) { AccentRipple(palette.Accent, content) }
+            CompositionLocalProvider(LocalContentColor provides palette.Ink) {
+                AccentRipple(palette.Accent) { TvFocus(palette, content) }
+            }
         }
     }
+}
+
+/** A TV marks the focused control with a ring as well as the ripple's faint focus fill. */
+@Composable
+private fun TvFocus(palette: DesignPalette, content: @Composable () -> Unit) {
+    if (!platformIsTelevision) return content()
+    val indication = remember(palette) { TvFocusIndication(androidx.compose.material3.ripple(), palette.InkStrong, palette.Surface) }
+    CompositionLocalProvider(androidx.compose.foundation.LocalIndication provides indication, content = content)
 }
 
 /** Every hover/press background renders in the accent (at the ripple's own alphas). */

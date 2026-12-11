@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Teroka</string>
     <string name="section_yt_music">YT Music</string>
@@ -196,6 +196,10 @@
     <string name="menu_remove_from_playlist">Alih keluar daripada senarai main</string>
     <string name="playlist_delete_title">Padam senarai main?</string>
     <string name="playlist_delete_message">“%1$s” akan dialih keluar. Lagu-lagunya kekal dalam pustaka anda.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="other">Alih keluar %1$d lagu daripada senarai main?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Lagu-lagunya kekal dalam pustaka anda.</string>
     <string name="add_to_playlist_new">Senarai main baharu…</string>
     <string name="playlist_recent_play">Main terkini</string>
     <string name="playlist_top_tracks">Lagu teratas</string>
@@ -251,7 +255,6 @@
     <string name="settings_debug">Nyahpepijat</string>
     <string name="settings_show_fps">Tunjukkan FPS</string>
     <string name="settings_show_fps_hint">Paparkan bingkai sesaat di atas video Sedang Dimainkan. Pensampelan berhenti apabila dijeda atau anda meninggalkan skrin itu.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">Lesen sumber terbuka</string>
     <string name="settings_terms">Terma &amp; privasi</string>
     <string name="settings_licenses_intro">YMusic ialah sumber terbuka di bawah GNU GPL v3.0. Ia mengandungi komponen berikut:</string>
@@ -288,6 +291,10 @@
     <string name="cd_search">Cari</string>
     <string name="cd_back">Kembali</string>
     <string name="cd_clear">Kosongkan</string>
+    <string name="cd_voice_search">Cari dengan suara</string>
+    <string name="voice_search_press_ok">Tekan OK untuk mencari dengan suara</string>
+    <string name="voice_search_listening">Mendengar…</string>
+    <string name="voice_search_missed">Tidak dapat difahami. Tekan OK untuk mencuba lagi</string>
     <string name="cd_close">Tutup</string>
     <string name="cd_more">Lagi</string>
     <string name="cd_collapse">Kuncupkan</string>
@@ -297,10 +304,14 @@
     <string name="cd_download">Muat turun</string>
     <string name="cd_fullscreen">Skrin penuh</string>
     <string name="cd_exit_fullscreen">Keluar dari skrin penuh</string>
+    <string name="cd_show_queue">Tunjukkan baris gilir</string>
+    <string name="cd_hide_queue">Sembunyikan baris gilir</string>
     <string name="cd_fit_video">Muatkan video</string>
     <string name="cd_fill_video">Penuhi skrin</string>
-    <string name="cd_lock_rotation">Kunci putaran</string>
-    <string name="cd_unlock_rotation">Buka kunci putaran</string>
+    <string name="cd_screen_rotation">Putaran skrin</string>
+    <string name="rotation_lock_landscape">Kunci landskap</string>
+    <string name="rotation_lock_portrait">Kunci potret</string>
+    <string name="rotation_free">Putaran bebas</string>
     <string name="cd_rewind10">Undur 10 saat</string>
     <string name="cd_forward10">Maju 10 saat</string>
     <string name="cd_repeat_off">Ulang: mati</string>
@@ -409,6 +420,8 @@
     <string name="settings_audio_focus_apps">Jeda apabila apl lain memainkan bunyi</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Langkau segmen tajaan dalam video YouTube secara automatik. Matikan untuk sesuatu video daripada Sedang Dimainkan.</string>
+    <string name="settings_stable_volume">Kelantangan stabil</string>
+    <string name="settings_stable_volume_hint">Menyamakan bahagian kuat dan perlahan serta memainkan setiap lagu pada kelantangan yang serupa.</string>
     <string name="sponsor_block_included">SponsorBlock didayakan untuk video ini</string>
     <string name="sponsor_block_excluded">SponsorBlock dinyahdayakan untuk video ini</string>
     <string name="settings_sound">Bunyi</string>
@@ -453,11 +466,9 @@
     <string name="download_more_qualities">+%1$d lagi</string>
     <string name="download_down_to">hingga %1$s</string>
     <string name="download_less">Kurang</string>
-    <string name="download_webm_detail">WebM · strim asal</string>
+    <string name="download_webm_detail">Opus · strim asal</string>
     <string name="download_m4a_detail">AAC · strim asal</string>
-    <string name="download_mp3_detail">%1$d kbps · boleh dimainkan di mana-mana</string>
-    <string name="settings_mp3_source_bitrate">Muat turun MP3 pada kadar bit asal</string>
-    <string name="settings_mp3_source_bitrate_hint">Kodkan MP3 pada kira-kira 256 kbps (kadar bit berubah) dan bukannya 320 kbps. Fail lebih kecil, kualiti sama.</string>
+    <string name="download_mp3_detail">Boleh dimainkan di mana-mana</string>
     <string name="download_audio_track">Trek audio</string>
     <string name="download_captions">Sari kata</string>
     <string name="download_captions_off">Mati</string>
@@ -484,7 +495,7 @@
     <string name="download_no_subtitles">Tiada yang tersedia</string>
     <string name="dialog_ok_done">Selesai</string>
     <string name="download_captions_as_lyrics">%1$s · sebagai lirik</string>
-    <string name="download_lyrics_note">MP3 menyimpan sari kata sebagai lirik, dipaparkan oleh pemain yang membaca lirik.</string>
+    <string name="download_lyrics_note">Format ini menyimpan sari kata sebagai lirik, dipaparkan oleh pemain yang membaca lirik.</string>
     <string name="download_caption_translated">%1$s (diterjemahkan secara automatik)</string>
     <string name="download_live_unsupported">Tidak dapat memuat turun video LANGSUNG</string>
     <string name="download_save_quick">Simpan sebagai Muat turun pantas</string>
@@ -525,6 +536,13 @@
     <string name="dialog_ok">OK</string>
     <string name="folder_picker_disabled">Apl Fail sistem dimatikan. Hidupkannya untuk memilih folder.</string>
     <string name="folder_picker_open_settings">Buka tetapan</string>
+    <string name="folder_picker_title">Pilih folder muzik</string>
+    <string name="folder_picker_use_folder">Gunakan folder ini</string>
+    <string name="folder_picker_empty">Tiada folder di sini</string>
+    <string name="folder_picker_storage_denied">Benarkan akses kepada fail muzik anda dalam tetapan untuk memilih folder.</string>
+    <string name="folder_picker_companion_message">Peranti ini tiada pemilih folder. Untuk memilih folder, muat turun dan pasang YMusic Files, aplikasi pembantu kecil untuk YMusic, daripada pautan ini, kemudian cuba lagi.</string>
+    <string name="folder_picker_companion_update">YMusic Files perlu dikemas kini untuk berfungsi dengan versi YMusic ini. Muat turun dan pasang versi terkini daripada pautan ini, kemudian cuba lagi.</string>
+    <string name="folder_picker_companion_open">Buka pautan</string>
     <string name="folder_picker_missing">Peranti ini tiada pemilih folder, jadi folder tidak boleh dipilih.</string>
     <string name="error_supervised_account">Akaun Google ini diselia, jadi YouTube tidak boleh digunakan di sini. Log keluar atau tukar kepada akaun lain.</string>
     <string name="settings_player_cache">Cache pemain</string>
@@ -670,4 +688,44 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Saiz</string>
+    <string name="caption_size_preview">Kapsyen akan kelihatan seperti ini</string>
+    <string name="settings_caption_style">Gaya kapsyen</string>
+    <string name="settings_caption_style_hint">Saiz, warna dan latar belakang kapsyen video</string>
+    <string name="caption_text_color">Warna teks</string>
+    <string name="caption_background">Latar belakang</string>
+    <string name="caption_background_opacity">Kelegapan latar belakang</string>
+    <string name="download_quality_save">Jimat</string>
+    <string name="download_quality_medium">Sederhana</string>
+    <string name="download_quality_best">Terbaik</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows telah menyekat sebahagian YMusic.</string>
+    <string name="media_engine_unavailable">Muzik dan video tidak boleh dimainkan di sini, tetapi anda masih boleh menyemak imbas dan mencari.</string>
+    <string name="native_blocked_help">Pada PC kerja atau sekolah, minta pentadbir anda membenarkan YMusic. Pada PC anda sendiri, semak Smart App Control dalam Windows Security.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Memuat semula</string>
+    <string name="a11y_loading">Memuatkan</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Pilih semua</string>
+    <string name="downloads_action_select">Pilih</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="other">%1$d dipilih</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="other">Alih keluar %1$d muat turun daripada senarai?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Fail yang telah selesai kekal pada peranti ini.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="other">Padam %1$d fail?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Fail yang dipadam tidak boleh dipulihkan.</string>
+    <string name="downloads_cancel_selected">Batalkan muat turun</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="other">Batalkan %1$d muat turun?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Bahagian yang sudah dimuat turun akan dipadam.</string>
+    <string name="downloads_cancel_selected_keep">Kekalkan</string>
+    <string name="data_dir_unusable">YMusic tidak dapat membuka folder datanya, %1$s. Pastikan ia folder yang boleh anda tulis, kemudian buka YMusic semula. (%2$s)</string>
 </resources>

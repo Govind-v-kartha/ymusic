@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Descobreix</string>
     <string name="section_yt_music">YT Music</string>
@@ -202,6 +202,12 @@
     <string name="menu_remove_from_playlist">Treu de la llista</string>
     <string name="playlist_delete_title">Vols suprimir la llista?</string>
     <string name="playlist_delete_message">Se suprimirà «%1$s». Les cançons es queden a la teva biblioteca.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">Vols treure %1$d cançó de la llista?</item>
+        <item quantity="many">Vols treure %1$d cançons de la llista?</item>
+        <item quantity="other">Vols treure %1$d cançons de la llista?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Les cançons es queden a la teva biblioteca.</string>
     <string name="add_to_playlist_new">Llista nova…</string>
     <string name="playlist_recent_play">Reproduït recentment</string>
     <string name="playlist_top_tracks">Cançons més escoltades</string>
@@ -259,7 +265,6 @@
     <string name="settings_debug">Depuració</string>
     <string name="settings_show_fps">Mostra els FPS</string>
     <string name="settings_show_fps_hint">Mostra els fotogrames per segon sobre el vídeo de Ara sona. La mesura s'atura en pausa o quan surts d'aquesta pantalla.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">Llicències de codi obert</string>
     <string name="settings_terms">Condicions i privadesa</string>
     <string name="settings_licenses_intro">YMusic és de codi obert sota la GNU GPL v3.0. Inclou aquests components:</string>
@@ -296,6 +301,10 @@
     <string name="cd_search">Cerca</string>
     <string name="cd_back">Enrere</string>
     <string name="cd_clear">Esborra</string>
+    <string name="cd_voice_search">Cerca per veu</string>
+    <string name="voice_search_press_ok">Premeu D'acord per cercar per veu</string>
+    <string name="voice_search_listening">S'està escoltant…</string>
+    <string name="voice_search_missed">No s'ha entès. Premeu D'acord per tornar-ho a provar</string>
     <string name="cd_close">Tanca</string>
     <string name="cd_more">Més</string>
     <string name="cd_collapse">Replega</string>
@@ -305,10 +314,14 @@
     <string name="cd_download">Descarrega</string>
     <string name="cd_fullscreen">Pantalla completa</string>
     <string name="cd_exit_fullscreen">Surt de la pantalla completa</string>
+    <string name="cd_show_queue">Mostra la cua</string>
+    <string name="cd_hide_queue">Amaga la cua</string>
     <string name="cd_fit_video">Ajusta el vídeo</string>
     <string name="cd_fill_video">Omple la pantalla</string>
-    <string name="cd_lock_rotation">Bloqueja la rotació</string>
-    <string name="cd_unlock_rotation">Desbloqueja la rotació</string>
+    <string name="cd_screen_rotation">Rotació de la pantalla</string>
+    <string name="rotation_lock_landscape">Bloqueja en horitzontal</string>
+    <string name="rotation_lock_portrait">Bloqueja en vertical</string>
+    <string name="rotation_free">Rotació lliure</string>
     <string name="cd_rewind10">Enrere 10 segons</string>
     <string name="cd_forward10">Endavant 10 segons</string>
     <string name="cd_repeat_off">Repeteix: desactivat</string>
@@ -417,6 +430,8 @@
     <string name="settings_audio_focus_apps">Posa en pausa quan altres apps reprodueixin so</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Omet automàticament els segments patrocinats dels vídeos de YouTube. Desactiva-ho per a un vídeo des d'Ara sona.</string>
+    <string name="settings_stable_volume">Volum estable</string>
+    <string name="settings_stable_volume_hint">Iguala les parts fortes i suaus i reprodueix cada cançó amb un volum semblant.</string>
     <string name="sponsor_block_included">SponsorBlock activat per a aquest vídeo</string>
     <string name="sponsor_block_excluded">SponsorBlock desactivat per a aquest vídeo</string>
     <string name="settings_sound">So</string>
@@ -461,11 +476,9 @@
     <string name="download_more_qualities">+%1$d més</string>
     <string name="download_down_to">fins a %1$s</string>
     <string name="download_less">Menys</string>
-    <string name="download_webm_detail">WebM · flux original</string>
+    <string name="download_webm_detail">Opus · flux original</string>
     <string name="download_m4a_detail">AAC · flux original</string>
-    <string name="download_mp3_detail">%1$d kbps · funciona a tot arreu</string>
-    <string name="settings_mp3_source_bitrate">Baixa MP3 amb la taxa de bits original</string>
-    <string name="settings_mp3_source_bitrate_hint">Codifica l'MP3 a uns 256 kbps (taxa de bits variable) en lloc de 320 kbps. Fitxers més petits, la mateixa qualitat.</string>
+    <string name="download_mp3_detail">Funciona a tot arreu</string>
     <string name="download_audio_track">Pista d'àudio</string>
     <string name="download_captions">Subtítols</string>
     <string name="download_captions_off">Desactivats</string>
@@ -492,7 +505,7 @@
     <string name="download_no_subtitles">Cap de disponible</string>
     <string name="dialog_ok_done">Fet</string>
     <string name="download_captions_as_lyrics">%1$s · com a lletra</string>
-    <string name="download_lyrics_note">L'MP3 conserva els subtítols com a lletra, que mostren els reproductors compatibles.</string>
+    <string name="download_lyrics_note">Aquest format conserva els subtítols com a lletra, que mostren els reproductors compatibles.</string>
     <string name="download_caption_translated">%1$s (traducció automàtica)</string>
     <string name="download_live_unsupported">No es pot descarregar un vídeo EN DIRECTE</string>
     <string name="download_save_quick">Desa com a Descàrrega ràpida</string>
@@ -541,6 +554,13 @@
     <string name="dialog_ok">D'acord</string>
     <string name="folder_picker_disabled">L'aplicació Fitxers del sistema està desactivada. Activa-la per triar una carpeta.</string>
     <string name="folder_picker_open_settings">Obre la configuració</string>
+    <string name="folder_picker_title">Tria una carpeta de música</string>
+    <string name="folder_picker_use_folder">Utilitza aquesta carpeta</string>
+    <string name="folder_picker_empty">Aquí no hi ha cap carpeta</string>
+    <string name="folder_picker_storage_denied">Permet l’accés als fitxers de música a la configuració per triar una carpeta.</string>
+    <string name="folder_picker_companion_message">Aquest dispositiu no té selector de carpetes. Per triar carpetes, baixa i instal·la YMusic Files, una petita aplicació auxiliar de YMusic, des d’aquest enllaç i torna-ho a provar.</string>
+    <string name="folder_picker_companion_update">Cal actualitzar YMusic Files perquè funcioni amb aquesta versió de YMusic. Baixa i instal·la la versió més recent des d’aquest enllaç i torna-ho a provar.</string>
+    <string name="folder_picker_companion_open">Obre l’enllaç</string>
     <string name="folder_picker_missing">Aquest dispositiu no té selector de carpetes, així que no es pot triar cap carpeta.</string>
     <string name="error_supervised_account">Aquest compte de Google està supervisat, de manera que YouTube no es pot fer servir aquí. Tanca la sessió o canvia a un altre compte.</string>
     <string name="settings_player_cache">Memòria cau del reproductor</string>
@@ -686,4 +706,52 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Mida</string>
+    <string name="caption_size_preview">Els subtítols es veuran així</string>
+    <string name="settings_caption_style">Estil dels subtítols</string>
+    <string name="settings_caption_style_hint">Mida, color i fons dels subtítols del vídeo</string>
+    <string name="caption_text_color">Color del text</string>
+    <string name="caption_background">Fons</string>
+    <string name="caption_background_opacity">Opacitat del fons</string>
+    <string name="download_quality_save">Estalvi</string>
+    <string name="download_quality_medium">Mitjana</string>
+    <string name="download_quality_best">Millor</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows ha bloquejat una part de YMusic.</string>
+    <string name="media_engine_unavailable">La música i els vídeos no es poden reproduir aquí, però encara pots navegar i cercar.</string>
+    <string name="native_blocked_help">En un PC de la feina o de l'escola, demana a l'administrador que permeti YMusic. Al teu PC, comprova Smart App Control a Seguretat del Windows.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">S'està actualitzant</string>
+    <string name="a11y_loading">S'està carregant</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Selecciona-ho tot</string>
+    <string name="downloads_action_select">Selecciona</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d seleccionat</item>
+        <item quantity="many">%1$d seleccionats</item>
+        <item quantity="other">%1$d seleccionats</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">Vols treure %1$d descàrrega de la llista?</item>
+        <item quantity="many">Vols treure %1$d descàrregues de la llista?</item>
+        <item quantity="other">Vols treure %1$d descàrregues de la llista?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Els fitxers acabats es queden en aquest dispositiu.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">Vols suprimir %1$d fitxer?</item>
+        <item quantity="many">Vols suprimir %1$d fitxers?</item>
+        <item quantity="other">Vols suprimir %1$d fitxers?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Els fitxers suprimits no es poden recuperar.</string>
+    <string name="downloads_cancel_selected">Cancel·la les descàrregues</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">Vols cancel·lar %1$d descàrrega?</item>
+        <item quantity="many">Vols cancel·lar %1$d descàrregues?</item>
+        <item quantity="other">Vols cancel·lar %1$d descàrregues?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">S'eliminarà el que s'ha baixat fins ara.</string>
+    <string name="downloads_cancel_selected_keep">Mantén</string>
+    <string name="data_dir_unusable">YMusic no pot obrir la seva carpeta de dades, %1$s. Comprova que sigui una carpeta on puguis escriure i torna a obrir YMusic. (%2$s)</string>
 </resources>

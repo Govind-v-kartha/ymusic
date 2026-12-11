@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Tuklasin</string>
     <string name="section_yt_music">YT Music</string>
@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">Alisin sa playlist</string>
     <string name="playlist_delete_title">I-delete ang playlist?</string>
     <string name="playlist_delete_message">Aalisin ang “%1$s”. Mananatili ang mga kanta sa iyong library.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">Alisin ang %1$d kanta sa playlist?</item>
+        <item quantity="other">Alisin ang %1$d kanta sa playlist?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Mananatili ang mga kanta sa iyong library.</string>
     <string name="add_to_playlist_new">Bagong playlist…</string>
     <string name="playlist_recent_play">Kamakailang pinatugtog</string>
     <string name="playlist_top_tracks">Mga nangungunang track</string>
@@ -255,7 +260,6 @@
     <string name="settings_debug">Debug</string>
     <string name="settings_show_fps">Ipakita ang FPS</string>
     <string name="settings_show_fps_hint">Ipakita ang frames per second sa ibabaw ng video sa Now Playing. Humihinto ang sampling kapag naka-pause o umalis ka sa screen na iyon.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">Mga open source na lisensya</string>
     <string name="settings_terms">Mga tuntunin at privacy</string>
     <string name="settings_licenses_intro">Open source ang YMusic sa ilalim ng GNU GPL v3.0. Kasama rito ang mga component na ito:</string>
@@ -292,6 +296,10 @@
     <string name="cd_search">Maghanap</string>
     <string name="cd_back">Bumalik</string>
     <string name="cd_clear">I-clear</string>
+    <string name="cd_voice_search">Maghanap gamit ang boses</string>
+    <string name="voice_search_press_ok">Pindutin ang OK para maghanap gamit ang boses</string>
+    <string name="voice_search_listening">Nakikinig…</string>
+    <string name="voice_search_missed">Hindi naintindihan. Pindutin ang OK para subukan ulit</string>
     <string name="cd_close">Isara</string>
     <string name="cd_more">Higit pa</string>
     <string name="cd_collapse">I-collapse</string>
@@ -301,10 +309,14 @@
     <string name="cd_download">I-download</string>
     <string name="cd_fullscreen">Full screen</string>
     <string name="cd_exit_fullscreen">Lumabas sa full screen</string>
+    <string name="cd_show_queue">Ipakita ang queue</string>
+    <string name="cd_hide_queue">Itago ang queue</string>
     <string name="cd_fit_video">Ipagkasya ang video</string>
     <string name="cd_fill_video">Punuin ang screen</string>
-    <string name="cd_lock_rotation">I-lock ang pag-ikot</string>
-    <string name="cd_unlock_rotation">I-unlock ang pag-ikot</string>
+    <string name="cd_screen_rotation">Pag-ikot ng screen</string>
+    <string name="rotation_lock_landscape">I-lock sa landscape</string>
+    <string name="rotation_lock_portrait">I-lock sa portrait</string>
+    <string name="rotation_free">Malayang pag-ikot</string>
     <string name="cd_rewind10">I-rewind nang 10 segundo</string>
     <string name="cd_forward10">I-forward nang 10 segundo</string>
     <string name="cd_repeat_off">Ulitin: naka-off</string>
@@ -413,6 +425,8 @@
     <string name="settings_audio_focus_apps">I-pause kapag may tunog mula sa ibang app</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Awtomatikong laktawan ang mga sponsored na bahagi sa mga YouTube video. I-off para sa isang video mula sa Now Playing.</string>
+    <string name="settings_stable_volume">Stable na volume</string>
+    <string name="settings_stable_volume_hint">Pinapantay ang malalakas at mahihinang bahagi at pinapatugtog ang bawat kanta sa magkahawig na lakas.</string>
     <string name="sponsor_block_included">Naka-enable ang SponsorBlock para sa video na ito</string>
     <string name="sponsor_block_excluded">Naka-disable ang SponsorBlock para sa video na ito</string>
     <string name="settings_sound">Tunog</string>
@@ -457,11 +471,9 @@
     <string name="download_more_qualities">+%1$d pa</string>
     <string name="download_down_to">hanggang %1$s</string>
     <string name="download_less">Kaunti</string>
-    <string name="download_webm_detail">WebM · orihinal na stream</string>
+    <string name="download_webm_detail">Opus · orihinal na stream</string>
     <string name="download_m4a_detail">AAC · orihinal na stream</string>
-    <string name="download_mp3_detail">%1$d kbps · nagpe-play kahit saan</string>
-    <string name="settings_mp3_source_bitrate">I-download ang MP3 sa orihinal na bitrate</string>
-    <string name="settings_mp3_source_bitrate_hint">I-encode ang MP3 sa humigit-kumulang 256 kbps (variable bitrate) sa halip na 320 kbps. Mas maliliit na file, parehong kalidad.</string>
+    <string name="download_mp3_detail">Nagpe-play kahit saan</string>
     <string name="download_audio_track">Audio track</string>
     <string name="download_captions">Mga caption</string>
     <string name="download_captions_off">Naka-off</string>
@@ -488,7 +500,7 @@
     <string name="download_no_subtitles">Walang available</string>
     <string name="dialog_ok_done">Tapos na</string>
     <string name="download_captions_as_lyrics">%1$s · bilang lyrics</string>
-    <string name="download_lyrics_note">Itinatago ng MP3 ang mga caption bilang lyrics, na ipinapakita ng mga player na nakakabasa ng lyrics.</string>
+    <string name="download_lyrics_note">Itinatago ng format na ito ang mga caption bilang lyrics, na ipinapakita ng mga player na nakakabasa ng lyrics.</string>
     <string name="download_caption_translated">%1$s (awtomatikong isinalin)</string>
     <string name="download_live_unsupported">Hindi ma-download ang LIVE na video</string>
     <string name="download_save_quick">I-save bilang Quick download</string>
@@ -533,6 +545,13 @@
     <string name="dialog_ok">OK</string>
     <string name="folder_picker_disabled">Naka-off ang Files app ng system. I-on ito para pumili ng folder.</string>
     <string name="folder_picker_open_settings">Buksan ang settings</string>
+    <string name="folder_picker_title">Pumili ng folder ng musika</string>
+    <string name="folder_picker_use_folder">Gamitin ang folder na ito</string>
+    <string name="folder_picker_empty">Walang folder dito</string>
+    <string name="folder_picker_storage_denied">Payagan ang access sa iyong mga music file sa mga setting para makapili ng folder.</string>
+    <string name="folder_picker_companion_message">Walang folder picker ang device na ito. Para makapili ng mga folder, i-download at i-install ang YMusic Files, isang maliit na helper para sa YMusic, mula sa link na ito, saka subukan ulit.</string>
+    <string name="folder_picker_companion_update">Kailangang i-update ang YMusic Files para gumana sa bersyong ito ng YMusic. I-download at i-install ang pinakabagong bersyon mula sa link na ito, saka subukan ulit.</string>
+    <string name="folder_picker_companion_open">Buksan ang link</string>
     <string name="folder_picker_missing">Walang folder picker ang device na ito, kaya hindi makakapili ng folder.</string>
     <string name="error_supervised_account">Pinangangasiwaan ang Google account na ito, kaya hindi magagamit dito ang YouTube. Mag-sign out o lumipat sa ibang account.</string>
     <string name="settings_player_cache">Cache ng player</string>
@@ -678,4 +697,48 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Laki</string>
+    <string name="caption_size_preview">Ganito ang magiging hitsura ng mga caption</string>
+    <string name="settings_caption_style">Istilo ng caption</string>
+    <string name="settings_caption_style_hint">Laki, kulay at background ng mga caption ng video</string>
+    <string name="caption_text_color">Kulay ng text</string>
+    <string name="caption_background">Background</string>
+    <string name="caption_background_opacity">Opacity ng background</string>
+    <string name="download_quality_save">Tipid</string>
+    <string name="download_quality_medium">Katamtaman</string>
+    <string name="download_quality_best">Pinakamahusay</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Hinarang ng Windows ang isang bahagi ng YMusic.</string>
+    <string name="media_engine_unavailable">Hindi mape-play dito ang musika at mga video, pero puwede ka pa ring mag-browse at maghanap.</string>
+    <string name="native_blocked_help">Sa PC sa trabaho o paaralan, hilingin sa administrator na payagan ang YMusic. Sa sarili mong PC, tingnan ang Smart App Control sa Windows Security.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Nire-refresh</string>
+    <string name="a11y_loading">Naglo-load</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Piliin lahat</string>
+    <string name="downloads_action_select">Piliin</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d ang napili</item>
+        <item quantity="other">%1$d ang napili</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">Alisin sa listahan ang %1$d download?</item>
+        <item quantity="other">Alisin sa listahan ang %1$d download?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Mananatili sa device na ito ang mga natapos na file.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">I-delete ang %1$d file?</item>
+        <item quantity="other">I-delete ang %1$d file?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Hindi na maibabalik ang mga na-delete na file.</string>
+    <string name="downloads_cancel_selected">Kanselahin ang mga download</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">Kanselahin ang %1$d download?</item>
+        <item quantity="other">Kanselahin ang %1$d download?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Buburahin ang na-download na sa ngayon.</string>
+    <string name="downloads_cancel_selected_keep">Panatilihin</string>
+    <string name="data_dir_unusable">Hindi mabuksan ng YMusic ang data folder nito, %1$s. Tiyaking folder ito na kaya mong sulatan, pagkatapos ay buksan muli ang YMusic. (%2$s)</string>
 </resources>

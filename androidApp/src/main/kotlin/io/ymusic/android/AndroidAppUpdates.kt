@@ -18,6 +18,7 @@ import io.ymusic.ui.AppUpdates
 import io.ymusic.ui.UpdateCheck
 import io.ymusic.ui.UpdateDownload
 import kmpcommon.log.Logger
+import kmphttp.HttpStatusException
 import kmphttp.KmpHttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -45,6 +46,7 @@ import okio.sink
 import okio.source
 import org.jetbrains.compose.resources.StringResource
 import projectcommon.error.DISK_FULL_CODE
+import projectcommon.error.NETWORK_CODE
 import projectcommon.error.errorCode
 import java.io.File
 
@@ -192,7 +194,7 @@ class AndroidAppUpdates(
             val claimed = synchronized(lock) {
                 val download = tracked.value?.takeIf { it.release == release }?.download
                 val busy = download is UpdateDownload.Running || download is UpdateDownload.Ready ||
-                    download is UpdateDownload.Installing
+                    download is UpdateDownload.Installing || download is UpdateDownload.InstallFailed
                 if (offer.value?.release != release || busy) {
                     false
                 } else {
@@ -202,7 +204,9 @@ class AndroidAppUpdates(
             }
             if (!claimed) return@launch
             try {
-                withContext(Dispatchers.IO) { fetch(update) }
+                val apk = apkFile(update)
+                val downloaded = withContext(Dispatchers.IO) { apk.isFile && sha256Of(apk) == update.sha256 }
+                if (!downloaded) withContext(Dispatchers.IO) { fetch(update) }
                 set(release, UpdateDownload.Ready)
             } catch (cancel: CancellationException) {
                 throw cancel
@@ -215,6 +219,9 @@ class AndroidAppUpdates(
                 } else if (error is DownloadMismatchException) {
                     log?.captureError(error, "update ${update.versionCode} failed verification")
                     set(release, UpdateDownload.Failed("E91011"))
+                } else if (error is HttpStatusException) {
+                    log?.log(Logger.Level.WARN, "downloading update ${update.versionCode} refused by the server", error)
+                    set(release, UpdateDownload.Failed("E91017"))
                 } else if (error.errorCode() == DISK_FULL_CODE) {
                     log?.log(Logger.Level.WARN, "downloading update ${update.versionCode} failed: storage is full", error)
                     set(release, UpdateDownload.Failed(DISK_FULL_CODE))
@@ -222,6 +229,9 @@ class AndroidAppUpdates(
                     // The device doesn't trust the host (stale root store, wrong clock, intercepting network).
                     log?.log(Logger.Level.WARN, "downloading update ${update.versionCode} failed: untrusted TLS", error)
                     set(release, UpdateDownload.Failed("E91014"))
+                } else if (error.errorCode() == NETWORK_CODE) {
+                    log?.log(Logger.Level.WARN, "downloading update ${update.versionCode} hit a network failure", error)
+                    set(release, UpdateDownload.Failed(NETWORK_CODE))
                 } else {
                     log?.captureError(error, "downloading update ${update.versionCode} failed")
                     set(release, UpdateDownload.Failed("E91012"))
@@ -244,7 +254,7 @@ class AndroidAppUpdates(
     /** Opens the system install prompt; Android restarts nothing — the user reopens the app. */
     override fun installAndRestart() {
         val (update, download) = current() ?: return
-        if (download !is UpdateDownload.Ready) return
+        if (download !is UpdateDownload.Ready && download !is UpdateDownload.InstallFailed) return
         if (!canInstall()) return needInstallPermission(update, install = true)
         set(update.release, UpdateDownload.Installing)
         scope.launch {
@@ -253,20 +263,35 @@ class AndroidAppUpdates(
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (error: Exception) {
-                if (isDeviceInstallBlock(error)) {
-                    log?.log(Logger.Level.WARN, "device refused installing update ${update.versionCode}", error)
-                } else {
-                    log?.captureError(error, "installing update ${update.versionCode} failed")
+                val code = when {
+                    isStorageFull(error) -> {
+                        log?.log(Logger.Level.WARN, "installing update ${update.versionCode} failed: storage is full", error)
+                        DISK_FULL_CODE
+                    }
+                    isDeviceInstallBlock(error) -> {
+                        log?.log(Logger.Level.WARN, "device refused installing update ${update.versionCode}", error)
+                        "E91015"
+                    }
+                    else -> {
+                        log?.captureError(error, "installing update ${update.versionCode} failed")
+                        "E91013"
+                    }
                 }
-                set(update.release, UpdateDownload.Failed("E91013"))
+                set(update.release, UpdateDownload.InstallFailed(code))
             }
         }
     }
 
-    /** The install session ended without replacing this process (cancelled, or failed): offer it again. */
-    fun onInstallEnded() {
+    /** The install session ended without replacing this process: offer it again, and say why unless the user cancelled. */
+    fun onInstallEnded(status: Int) {
         val (update, download) = current() ?: return
-        if (download is UpdateDownload.Installing) set(update.release, UpdateDownload.Ready)
+        if (download !is UpdateDownload.Installing) return
+        val next = when (status) {
+            PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateDownload.Ready
+            PackageInstaller.STATUS_FAILURE_STORAGE -> UpdateDownload.InstallFailed(DISK_FULL_CODE)
+            else -> UpdateDownload.InstallFailed("E91016")
+        }
+        set(update.release, next)
     }
 
     private fun needInstallPermission(update: AppUpdate, install: Boolean) {
@@ -317,6 +342,10 @@ class AndroidAppUpdates(
         @Suppress("DEPRECATION")
         Settings.Secure.getInt(context.contentResolver, Settings.Secure.INSTALL_NON_MARKET_APPS, 0) == 1
     }
+
+    /** PackageInstaller's "Requested internal only, but not enough space" and the like. */
+    private fun isStorageFull(error: Exception): Boolean =
+        error is java.io.IOException && error.message?.contains("not enough space", ignoreCase = true) == true
 
     /** Device state the app can't change; the official-site link the dialog offers is the way out. */
     private fun isDeviceInstallBlock(error: Exception): Boolean = when (error) {
@@ -389,7 +418,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                     val app = context.applicationContext as? YMusicApplication ?: return
                     app.rootLogger.fork("update").log(Logger.Level.WARN, "no screen confirms the package install", error)
                     val u = app.services.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.updates
-                    (u as? GitHubAppUpdates)?.onInstallEnded() ?: (u as? AndroidAppUpdates)?.onInstallEnded()
+                    (u as? GitHubAppUpdates)?.onInstallEnded() ?: (u as? AndroidAppUpdates)?.onInstallEnded(PackageInstaller.STATUS_FAILURE)
                 }
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
@@ -400,7 +429,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                     "package install ended with status $status: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}",
                 )
                 val u = app.services.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.updates
-                (u as? GitHubAppUpdates)?.onInstallEnded() ?: (u as? AndroidAppUpdates)?.onInstallEnded()
+                (u as? GitHubAppUpdates)?.onInstallEnded() ?: (u as? AndroidAppUpdates)?.onInstallEnded(status)
             }
         }
     }

@@ -9,8 +9,12 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.Dns
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import java.io.EOFException
+import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resumeWithException
@@ -123,11 +127,13 @@ class OkKmpHttpClient : KmpHttpClient {
                             val resp = call.execute()                  // blocks THIS thread
                             cont.resume(resp) { _, _, _ -> resp.close() }
                         } catch (e: Throwable) {
-                            // ReadTimeoutBridge's timeout fires just before the execute timeout: same contract.
-                            val failure = if (timeout != null && e is SocketTimeoutException) {
-                                HttpTimeoutException("no response within $timeout").apply { initCause(e) }
-                            } else {
-                                e
+                            val failure = when {
+                                // ReadTimeoutBridge's timeout fires just before the execute timeout: same contract.
+                                timeout != null && e is SocketTimeoutException ->
+                                    HttpTimeoutException("no response within $timeout").apply { initCause(e) }
+                                // HTTP/2 gives every stream waiting on a dying connection the reader's EOFException.
+                                e is EOFException -> cutOffResponse(e)
+                                else -> e
                             }
                             if (cont.isActive) cont.resumeWithException(failure)
                         }
@@ -139,6 +145,9 @@ class OkKmpHttpClient : KmpHttpClient {
             withExecuteTimeout(timeout) { asyncChain.proceed(request) }
         }
     }
+
+    override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket =
+        clientFor(defaultRedirectOptions).newWebSocket(request, listener)
 
     override fun newBuilder(): Builder {
         return Builder(this)
@@ -214,7 +223,15 @@ class OkKmpHttpClient : KmpHttpClient {
 
 @Suppress("FunctionName")
 actual fun KmpHttpClient.Companion.Builder(): KmpHttpClient.BaseBuilder<*> {
-    return OkKmpHttpClient.Builder()
+    return OkKmpHttpClient.Builder(OkHttpClient.Builder().dns(Ipv4PreferredDns))
+}
+
+private object Ipv4PreferredDns : Dns {
+    // Returning both families would let fast fallback try IPv6 first.
+    override fun lookup(hostname: String): List<InetAddress> {
+        val addresses = Dns.SYSTEM.lookup(hostname)
+        return addresses.filter { it is Inet4Address }.ifEmpty { addresses }
+    }
 }
 
 private const val READ_TIMEOUT_SHARE = 0.9

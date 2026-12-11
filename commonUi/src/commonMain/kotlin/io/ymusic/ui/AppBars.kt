@@ -30,11 +30,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -51,6 +53,7 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material3.Icon
@@ -58,7 +61,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -66,7 +68,10 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -96,6 +101,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -119,6 +125,7 @@ import io.ymusic.ui.resources.cd_filter
 import io.ymusic.ui.resources.cd_menu
 import io.ymusic.ui.resources.cd_more_tabs
 import io.ymusic.ui.resources.cd_search
+import io.ymusic.ui.resources.cd_voice_search
 import io.ymusic.ui.resources.search_youtube
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -177,6 +184,53 @@ internal fun TrackScroll(scrolled: () -> Boolean) {
     LaunchedEffect(host, token) { snapshotFlow(scrolled).collect { host.report(token, it) } }
 }
 
+/**
+ * A bar's stand-in: while a screen holds a mode of its own (Downloads' selection), it draws its bar here through
+ * [ReplaceAppBar] and the bar's owner shows that instead of its own. The app shell owns the one for its app bar
+ * ([LocalAppBarSlot]); the Library owns one for its tab row.
+ */
+@Stable
+internal class AppBarSlot {
+    var replacement: (@Composable () -> Unit)? by mutableStateOf(null)
+        private set
+
+    fun claim(bar: @Composable () -> Unit) {
+        replacement = bar
+    }
+
+    fun release(bar: @Composable () -> Unit) {
+        if (replacement === bar) replacement = null
+    }
+}
+
+/** The app shell's [AppBarSlot]; null outside the shell. */
+internal val LocalAppBarSlot = staticCompositionLocalOf<AppBarSlot?> { null }
+
+/** Shows [bar] in [slot]'s place (by default the shell's app bar) while [enabled] and this call stays composed. */
+@Composable
+internal fun ReplaceAppBar(enabled: Boolean, slot: AppBarSlot? = LocalAppBarSlot.current, bar: @Composable () -> Unit) {
+    slot ?: return
+    val latest by rememberUpdatedState(bar)
+    DisposableEffect(slot, enabled) {
+        if (!enabled) return@DisposableEffect onDispose {}
+        val claimed: @Composable () -> Unit = { latest() }
+        slot.claim(claimed)
+        onDispose { slot.release(claimed) }
+    }
+}
+
+/** The app chrome's tone, shared by the app bars and the rail so they read as one layer. */
+@Composable
+internal fun chromeTone(elevated: Boolean): Color =
+    animateColorAsState(if (elevated) DesignColors.SurfaceElevated else DesignColors.Surface).value
+
+/** The painted elevation falloff, nearest the surface first. Approximates the 6dp blur of [ElevatedBarDialog]'s bars. */
+internal fun elevationShadowStops(alpha: Float): Array<Pair<Float, Color>> = arrayOf(
+    0f to Color.Black.copy(alpha = 0.20f * alpha),
+    0.4f to Color.Black.copy(alpha = 0.07f * alpha),
+    1f to Color.Transparent,
+)
+
 /** An app-bar surface that lifts while the screen under it is scrolled: shadow + the elevated
  *  tone (elevated white ≠ white). Drawn above siblings so the shadow is never painted over.
  *  [bottomShadow] = false keeps the tone but drops the shadow, for when another elevated surface
@@ -190,7 +244,7 @@ internal fun ElevatedBarColumn(bottomShadow: Boolean = true, content: @Composabl
     // ElevatedBarDialog bars cast (soft peak, gaussian-ish falloff), so every lifted bar in the
     // app reads identically.
     val shadowAlpha by animateFloatAsState(if (elevated && bottomShadow) 1f else 0f)
-    val tone by animateColorAsState(if (elevated) DesignColors.SurfaceElevated else DesignColors.Surface)
+    val tone = chromeTone(elevated)
     Column(
         Modifier
             .zIndex(1f)
@@ -199,9 +253,7 @@ internal fun ElevatedBarColumn(bottomShadow: Boolean = true, content: @Composabl
                     val reach = 12.dp.toPx()
                     drawRect(
                         brush = Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.20f * shadowAlpha),
-                            0.4f to Color.Black.copy(alpha = 0.07f * shadowAlpha),
-                            1f to Color.Transparent,
+                            *elevationShadowStops(shadowAlpha),
                             startY = size.height,
                             endY = size.height + reach,
                         ),
@@ -218,7 +270,7 @@ internal fun ElevatedBarColumn(bottomShadow: Boolean = true, content: @Composabl
 /**
  * The shared section tab row (design: a 2dp accent underline that slides AND stretches between tabs).
  * A single indicator reads each tab's (offset, width) via [onGloballyPositioned] and animates, so it
- * glides rather than snapping; [dragProgress] (−1..1 from the content swipe) leans it toward the
+ * glides rather than snapping; [dragProgress] (−1..1 from the content swipe, read per frame) leans it toward the
  * neighbour in the drag direction. The row scrolls when the tabs overflow. [label] renders one tab's
  * content (text or icon) given its active state; a null [selected] draws no underline. Sit it inside an [ElevatedBarColumn] + a
  * [HorizontalDivider] so it reads as one continuous surface with the app bar (see Library / YT Music).
@@ -227,7 +279,7 @@ internal fun ElevatedBarColumn(bottomShadow: Boolean = true, content: @Composabl
 internal fun <T : Any> UnderlineTabRow(
     selected: T?,
     entries: List<T>,
-    dragProgress: Float,
+    dragProgress: () -> Float,
     onSelect: (T) -> Unit,
     label: @Composable (tab: T, active: Boolean) -> Unit,
 ) {
@@ -273,40 +325,52 @@ internal fun <T : Any> UnderlineTabRow(
                     ) { label(t, active) }
                 }
             }
-            // Interpolate toward the neighbour in the drag direction so the underline follows the swipe;
-            // at rest (dragProgress 0) it sits on the selected tab. animateDpAsState smooths the
-            // hand-off when the drag releases or commits.
-            val cur = selected?.let { bounds[it] }
-            val i = entries.indexOf(selected)
-            val neighbor = bounds[entries[(i + if (dragProgress > 0f) 1 else -1).coerceIn(0, entries.lastIndex)]]
-            val frac = abs(dragProgress) * TabIndicatorDragTravel
-            val targetX = if (cur != null && neighbor != null) lerp(cur.first, neighbor.first, frac) else cur?.first ?: 0.dp
-            val targetWidth = if (cur != null && neighbor != null) lerp(cur.second, neighbor.second, frac) else cur?.second ?: 0.dp
-            val indicatorX by animateDpAsState(targetX, label = "tabIndicatorX")
-            val indicatorWidth by animateDpAsState(targetWidth, label = "tabIndicatorWidth")
-            Box(
-                Modifier
-                    .offset(x = indicatorX)
-                    .width(indicatorWidth)
-                    .height(2.dp)
-                    .background(DesignColors.Accent),
-            )
+            UnderlineTabIndicator(selected, entries, bounds, dragProgress)
         }
     }
+}
+
+/** [UnderlineTabRow]'s underline, its own scope: a swipe's per-frame [dragProgress] recomposes only this. */
+@Composable
+private fun <T : Any> UnderlineTabIndicator(selected: T?, entries: List<T>, bounds: Map<T, Pair<Dp, Dp>>, dragProgress: () -> Float) {
+    // Interpolate toward the neighbour in the drag direction so the underline follows the swipe;
+    // at rest (dragProgress 0) it sits on the selected tab. animateDpAsState smooths the
+    // hand-off when the drag releases or commits.
+    val drag = dragProgress()
+    val cur = selected?.let { bounds[it] }
+    val i = entries.indexOf(selected)
+    val neighbor = bounds[entries[(i + if (drag > 0f) 1 else -1).coerceIn(0, entries.lastIndex)]]
+    val frac = abs(drag) * TabIndicatorDragTravel
+    val targetX = if (cur != null && neighbor != null) lerp(cur.first, neighbor.first, frac) else cur?.first ?: 0.dp
+    val targetWidth = if (cur != null && neighbor != null) lerp(cur.second, neighbor.second, frac) else cur?.second ?: 0.dp
+    val indicatorX by animateDpAsState(targetX, label = "tabIndicatorX")
+    val indicatorWidth by animateDpAsState(targetWidth, label = "tabIndicatorWidth")
+    Box(
+        Modifier
+            .offset(x = indicatorX)
+            .width(indicatorWidth)
+            .height(2.dp)
+            .background(DesignColors.Accent),
+    )
 }
 
 /** A text tab label for [UnderlineTabRow] — accent + semibold when active, faint otherwise. */
 @Composable
 internal fun TabLabel(text: String, active: Boolean) {
+    // Both weights are always laid out, one hidden, so selecting a tab never changes its width.
+    Box(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
+        TabLabelText(text, FontWeight.Medium, DesignColors.InkFaint, shown = !active)
+        TabLabelText(text, FontWeight.SemiBold, DesignColors.Accent, shown = active)
+    }
+}
+
+@Composable
+private fun TabLabelText(text: String, weight: FontWeight, color: Color, shown: Boolean) {
     Text(
         text,
-        style = TextStyle(
-            fontSize = 13.sp,
-            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (active) DesignColors.Accent else DesignColors.InkFaint,
-        ),
+        style = TextStyle(fontSize = 13.sp, fontWeight = weight, color = color),
         maxLines = 1,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp),
+        modifier = if (shown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
     )
 }
 
@@ -314,31 +378,36 @@ internal fun TabLabel(text: String, active: Boolean) {
  *  the glyphs keep the mockups' 16dp margins; vertical paddings are the mockup values unshaved
  *  (5/7dp, top +1 standing in for the under-status-bar margin) because the title and the search
  *  pill carry no inset — shaving the bottom made non-icon content sit visibly low in the bar. */
+
+/** [ActionIcon]'s default hit box: the height of an app bar row's content. */
+private val AppBarIconHitSize = 40.dp
+
 @Composable
 internal fun AppBarRow(content: @Composable RowScope.() -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 7.dp),
+        // A bar without icon buttons (Settings, Downloads in rail mode) keeps their height.
+        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 7.dp).heightIn(min = AppBarIconHitSize),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
 }
 
-/** The bar-title text role; [fill] claims the remaining row width (off when inline content follows).
- *  [reserveWidthOf] pads the slot to the widest of these labels so trailing inline content keeps a
- *  fixed position while the title text changes underneath it. */
+/** The bar-title text role, the page's heading; [fill] claims the remaining row width (off when
+ *  inline content follows). [reserveWidthOf] pads the slot to the widest of these labels so trailing
+ *  inline content keeps a fixed position while the title text changes underneath it. */
 @Composable
 internal fun RowScope.AppBarTitle(text: String, fill: Boolean = true, reserveWidthOf: List<String> = emptyList()) {
     val style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = DesignColors.Ink)
     val modifier = if (fill) Modifier.weight(1f) else Modifier
     if (reserveWidthOf.isEmpty()) {
-        Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+        Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier.semantics { heading() })
     } else {
         Box(modifier, contentAlignment = Alignment.CenterStart) {
             for (label in reserveWidthOf) {
                 Text(label, style = style, maxLines = 1, modifier = Modifier.alpha(0f).clearAndSetSemantics {})
             }
-            Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
         }
     }
 }
@@ -348,13 +417,17 @@ internal fun RowScope.AppBarTitle(text: String, fill: Boolean = true, reserveWid
 @Composable
 internal fun DesignAppBar(
     title: String,
-    onMenu: () -> Unit,
+    onMenu: (() -> Unit)?,
     onSearch: (() -> Unit)?,
     titleReserveWidthOf: List<String> = emptyList(),
     inlineContent: (@Composable () -> Unit)? = null,
 ) {
     AppBarRow {
-        ActionIcon(Icons.Default.Menu, stringResource(Res.string.cd_menu), onClick = onMenu)
+        if (onMenu != null) {
+            ActionIcon(Icons.Default.Menu, stringResource(Res.string.cd_menu), onClick = onMenu)
+        } else {
+            Spacer(Modifier.width(DesignSpacing.Space8))
+        }
         AppBarTitle(title, fill = false, reserveWidthOf = titleReserveWidthOf)
         if (inlineContent != null) {
             Box(Modifier.weight(1f).padding(start = 16.dp)) { inlineContent() }
@@ -368,7 +441,9 @@ internal fun DesignAppBar(
 }
 
 /** The search input bar: back · pill field (`.sfield`: 40dp gray pill, 15sp text, clear ✕ while
- *  non-empty). [autoFocus] off for showcase hosting (the catalogue). */
+ *  non-empty, else the [onVoice] mic). [voiceFirst] (TV) moves the mic before the pill, focuses it
+ *  instead of the field, and shows [voiceHint] under the row. [autoFocus] off for showcase hosting
+ *  (the catalogue). */
 @Composable
 internal fun SearchInputBar(
     value: TextFieldValue,
@@ -377,19 +452,31 @@ internal fun SearchInputBar(
     onBack: () -> Unit,
     autoFocus: Boolean = true,
     placeholder: String = stringResource(Res.string.search_youtube),
+    onVoice: (() -> Unit)? = null,
+    voiceFirst: Boolean = false,
+    voiceListening: Boolean = false,
+    voiceLevel: () -> Float = { 0f },
+    voiceHint: String? = null,
 ) = ElevatedBarColumn {
     val focusRequester = remember { FocusRequester() }
+    val leadingMic = voiceFirst && onVoice != null
+    val inlineMic = onVoice.takeUnless { leadingMic }
     AppBarRow {
         ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), onClick = onBack)
+        if (leadingMic) {
+            VoiceMicButton(
+                listening = voiceListening,
+                level = voiceLevel,
+                onClick = onVoice,
+                modifier = Modifier.focusRequester(focusRequester),
+            )
+        }
         Row(
             Modifier
                 .weight(1f)
                 .height(40.dp)
-                .background(DesignColors.FieldPill, RoundedCornerShape(999.dp))
-                .border(1.dp, DesignColors.Outline, RoundedCornerShape(999.dp))
-                .clip(RoundedCornerShape(999.dp))
-                // The ✕'s own 8dp inset is the trailing padding while it shows.
-                .padding(start = 16.dp, end = if (value.text.isEmpty()) 16.dp else 0.dp),
+                // The trailing icon's own 8dp inset is the trailing padding while it shows.
+                .padding(start = 16.dp, end = if (value.text.isEmpty() && inlineMic == null) 16.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicTextField(
@@ -400,7 +487,9 @@ internal fun SearchInputBar(
                 cursorBrush = SolidColor(DesignColors.Accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSubmit(value.text) }),
-                modifier = Modifier.weight(1f).fillMaxHeight().focusRequester(focusRequester),
+                modifier = Modifier.weight(1f).fillMaxHeight()
+                    .tvTextFieldDpad(singleLine = true)
+                    .then(if (leadingMic) Modifier else Modifier.focusRequester(focusRequester)),
                 decorationBox = { inner ->
                     Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
                         if (value.text.isEmpty()) {
@@ -421,8 +510,22 @@ internal fun SearchInputBar(
                     tint = DesignColors.InkSecondary,
                     onClick = { onValue(TextFieldValue("")) },
                 )
+            } else if (inlineMic != null) {
+                ActionIcon(
+                    Icons.Default.Mic,
+                    stringResource(Res.string.cd_voice_search),
+                    tint = if (voiceListening) DesignColors.Accent else DesignColors.InkSecondary,
+                    onClick = inlineMic,
+                )
             }
         }
+    }
+    if (leadingMic && voiceHint != null) {
+        Text(
+            voiceHint,
+            style = TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary),
+            modifier = Modifier.padding(start = VoiceHintInset, end = DesignSpacing.Space16, bottom = DesignSpacing.Space8),
+        )
     }
     if (autoFocus) {
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -471,7 +574,7 @@ internal fun ChannelTabRow(tabs: List<YtPageTab>, activeUrl: String?, onSelect: 
     // The page was opened by a link that matches a tab → highlight it; opened by any other link
     // (e.g. a bare channel item) → fall back to the server's selected flag.
     val selected = tabs.firstOrNull { it.url != null && it.url == activeUrl } ?: tabs.firstOrNull { it.selected }
-    UnderlineTabRow(selected, tabs, dragProgress = 0f, onSelect) { tab, active ->
+    UnderlineTabRow(selected, tabs, dragProgress = { 0f }, onSelect) { tab, active ->
         TabLabel(tab.title, active)
     }
 }
@@ -573,6 +676,8 @@ internal fun <T> SwipeTabSwitcher(
     leadingEdgeReserve: Dp = 0.dp,
     // Invoked when a drag begins in the leading-edge zone and heads toward centre (open the drawer).
     onLeadingEdgeSwipe: (() -> Unit)? = null,
+    // False holds the current entry: a drag switches nothing (the leading edge still opens the drawer).
+    swipeEnabled: Boolean = true,
     content: @Composable (T) -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -598,7 +703,7 @@ internal fun <T> SwipeTabSwitcher(
         modifier
             .fillMaxSize()
             .clipToBounds()
-            .pointerInput(selected, entries, rtl, backStart, backEnd, drawerZone, onLeadingEdgeSwipe) {
+            .pointerInput(selected, entries, rtl, backStart, backEnd, drawerZone, onLeadingEdgeSwipe, swipeEnabled) {
                 val distance = SwipeSwitchDistance.toPx()
                 val velocity = SwipeSwitchVelocity.toPx()
                 val k = RubberPeekStiffness.toPx()
@@ -629,6 +734,12 @@ internal fun <T> SwipeTabSwitcher(
                     }
                     // No drawer here → still reserve the leading OS back inset.
                     if (drawerZone == 0f && distFromStart < backStart) return@awaitEachGesture
+                    if (!swipeEnabled) {
+                        // Still claimed, so the drag is not a tap on the item under it.
+                        val past = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                        if (past != null) horizontalDrag(down.id) { it.consume() }
+                        return@awaitEachGesture
+                    }
                     var dx = 0f
                     val tracker = VelocityTracker()
                     tracker.addPosition(down.uptimeMillis, down.position)
@@ -715,7 +826,7 @@ internal fun SwipeDownDismissBox(
     restingShadow: Boolean = false,
     /** Visual translation in px; parent uses this to draw the shell only while the sheet is peeking. */
     onPeek: (Float) -> Unit = {},
-    /** Off on desktop: a peek would show the transparent video hole, not the shell. */
+    /** Off without touch (nothing to swipe with) and on desktop, where a peek would show the transparent video hole. */
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
@@ -728,15 +839,8 @@ internal fun SwipeDownDismissBox(
     drag.stiffnessPx = with(density) { RubberPeekStiffness.toPx() }
     val defaultCommit = with(density) { DismissDragDistance.toPx() }
     drag.commitPx = defaultCommit
-    val peekY = peek.value
-    SideEffect { onPeek(peekY) }
-    val fullPeek = (
-        if (drag.maxMovePx > 0f) drag.maxMovePx
-        else weightedRubberPeek(drag.commitPx, drag.stiffnessPx)
-        ).coerceAtLeast(1f)
-    val topShadow = (peekY / fullPeek).coerceIn(0f, 1f)
-    val shadowAlpha = if (restingShadow) 0.10f + 0.08f * topShadow else 0.16f * topShadow
-    val showShadow = restingShadow || topShadow > 0.01f
+    val currentOnPeek by rememberUpdatedState(onPeek)
+    LaunchedEffect(peek) { snapshotFlow { peek.value }.collect { currentOnPeek(it) } }
 
     val gestures = if (enabled) {
         Modifier
@@ -769,22 +873,31 @@ internal fun SwipeDownDismissBox(
         Modifier
     }
     Box(modifier.then(gestures)) {
-        Box(Modifier.fillMaxWidth().graphicsLayer { translationY = peekY }) {
-            if (showShadow) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .offset(y = (-8).dp)
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                1f to Color.Black.copy(alpha = shadowAlpha),
-                            ),
+        // The peek is read in the layer and draw phases only: a drag or settle animates without recomposing.
+        Box(
+            Modifier.fillMaxWidth()
+                .graphicsLayer { translationY = peek.value }
+                .drawBehind {
+                    val fullPeek = (
+                        if (drag.maxMovePx > 0f) drag.maxMovePx
+                        else weightedRubberPeek(drag.commitPx, drag.stiffnessPx)
+                        ).coerceAtLeast(1f)
+                    val topShadow = (peek.value / fullPeek).coerceIn(0f, 1f)
+                    if (!restingShadow && topShadow <= 0.01f) return@drawBehind
+                    val shadowAlpha = if (restingShadow) 0.10f + 0.08f * topShadow else 0.16f * topShadow
+                    val shadowHeight = 8.dp.roundToPx().toFloat()
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            1f to Color.Black.copy(alpha = shadowAlpha),
+                            startY = -shadowHeight,
+                            endY = 0f,
                         ),
-                )
-            }
+                        topLeft = Offset(0f, -shadowHeight),
+                        size = Size(size.width, shadowHeight),
+                    )
+                },
+        ) {
             content()
         }
     }
@@ -893,3 +1006,6 @@ private fun TabOverflowHint(towardStart: Boolean, modifier: Modifier, onClick: (
         )
     }
 }
+
+/** Lines the voice hint up with the TV mic: the bar's 8dp inset, the 40dp back icon, its 8dp gap. */
+private val VoiceHintInset = DesignSpacing.Space8 + 40.dp + DesignSpacing.Space8

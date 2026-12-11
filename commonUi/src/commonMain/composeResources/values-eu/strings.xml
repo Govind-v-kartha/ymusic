@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Arakatu</string>
     <string name="section_yt_music">YT Music</string>
@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">Kendu zerrendatik</string>
     <string name="playlist_delete_title">Zerrenda ezabatu nahi duzu?</string>
     <string name="playlist_delete_message">"%1$s" kendu egingo da. Abestiak zure liburutegian geratuko dira.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">%1$d abesti zerrendatik kendu nahi duzu?</item>
+        <item quantity="other">%1$d abesti zerrendatik kendu nahi dituzu?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Abestiak zure liburutegian geratuko dira.</string>
     <string name="add_to_playlist_new">Zerrenda berria…</string>
     <string name="playlist_recent_play">Azken erreprodukzioak</string>
     <string name="playlist_top_tracks">Abesti entzunenak</string>
@@ -255,7 +260,6 @@
     <string name="settings_debug">Arazketa</string>
     <string name="settings_show_fps">Erakutsi FPSak</string>
     <string name="settings_show_fps_hint">Erakutsi segundoko irudiak Orain erreproduzitzen pantailako bideoaren gainean. Neurketa gelditu egiten da pausatzean edo pantaila hori uztean.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">Kode irekiko lizentziak</string>
     <string name="settings_terms">Baldintzak eta pribatutasuna</string>
     <string name="settings_licenses_intro">YMusic kode irekikoa da GNU GPL v3.0 lizentziapean. Osagai hauek ditu:</string>
@@ -292,6 +296,10 @@
     <string name="cd_search">Bilatu</string>
     <string name="cd_back">Atzera</string>
     <string name="cd_clear">Garbitu</string>
+    <string name="cd_voice_search">Bilatu ahotsez</string>
+    <string name="voice_search_press_ok">Sakatu Ados ahotsez bilatzeko</string>
+    <string name="voice_search_listening">Entzuten…</string>
+    <string name="voice_search_missed">Ez da ulertu. Sakatu Ados berriro saiatzeko</string>
     <string name="cd_close">Itxi</string>
     <string name="cd_more">Gehiago</string>
     <string name="cd_collapse">Tolestu</string>
@@ -301,10 +309,14 @@
     <string name="cd_download">Deskargatu</string>
     <string name="cd_fullscreen">Pantaila osoa</string>
     <string name="cd_exit_fullscreen">Irten pantaila osotik</string>
+    <string name="cd_show_queue">Erakutsi ilara</string>
+    <string name="cd_hide_queue">Ezkutatu ilara</string>
     <string name="cd_fit_video">Doitu bideoa</string>
     <string name="cd_fill_video">Bete pantaila</string>
-    <string name="cd_lock_rotation">Blokeatu biraketa</string>
-    <string name="cd_unlock_rotation">Desblokeatu biraketa</string>
+    <string name="cd_screen_rotation">Pantailaren biraketa</string>
+    <string name="rotation_lock_landscape">Blokeatu horizontalean</string>
+    <string name="rotation_lock_portrait">Blokeatu bertikalean</string>
+    <string name="rotation_free">Biraketa librea</string>
     <string name="cd_rewind10">Atzeratu 10 segundo</string>
     <string name="cd_forward10">Aurreratu 10 segundo</string>
     <string name="cd_repeat_off">Errepikatu: desaktibatuta</string>
@@ -413,6 +425,8 @@
     <string name="settings_audio_focus_apps">Pausatu beste aplikazio batzuek soinua erreproduzitzen dutenean</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Saltatu automatikoki YouTube bideoetako babesleen zatiak. Desaktibatu bideo jakin baterako Orain erreproduzitzen pantailatik.</string>
+    <string name="settings_stable_volume">Bolumen egonkorra</string>
+    <string name="settings_stable_volume_hint">Zati ozenak eta isilak berdintzen ditu eta abesti bakoitza antzeko bolumenean erreproduzitzen du.</string>
     <string name="sponsor_block_included">SponsorBlock gaituta bideo honetarako</string>
     <string name="sponsor_block_excluded">SponsorBlock desgaituta bideo honetarako</string>
     <string name="settings_sound">Soinua</string>
@@ -457,11 +471,9 @@
     <string name="download_more_qualities">+%1$d gehiago</string>
     <string name="download_down_to">gutxienez %1$s</string>
     <string name="download_less">Gutxiago</string>
-    <string name="download_webm_detail">WebM · jatorrizko korrontea</string>
+    <string name="download_webm_detail">Opus · jatorrizko korrontea</string>
     <string name="download_m4a_detail">AAC · jatorrizko korrontea</string>
-    <string name="download_mp3_detail">%1$d kbps · edonon erreproduzitzen da</string>
-    <string name="settings_mp3_source_bitrate">Deskargatu MP3a jatorrizko bit-tasarekin</string>
-    <string name="settings_mp3_source_bitrate_hint">Kodetu MP3a 256 kbps ingurura (bit-tasa aldakorra) 320 kbps-en ordez. Fitxategi txikiagoak, kalitate bera.</string>
+    <string name="download_mp3_detail">Edonon erreproduzitzen da</string>
     <string name="download_audio_track">Audio-pista</string>
     <string name="download_captions">Azpitituluak</string>
     <string name="download_captions_off">Desaktibatuta</string>
@@ -488,7 +500,7 @@
     <string name="download_no_subtitles">Ez dago erabilgarririk</string>
     <string name="dialog_ok_done">Eginda</string>
     <string name="download_captions_as_lyrics">%1$s · letra gisa</string>
-    <string name="download_lyrics_note">MP3k azpitituluak letra gisa gordetzen ditu; letrak irakurtzen dituzten erreproduzigailuek erakusten dituzte.</string>
+    <string name="download_lyrics_note">Formatu honek azpitituluak letra gisa gordetzen ditu; letrak irakurtzen dituzten erreproduzigailuek erakusten dituzte.</string>
     <string name="download_caption_translated">%1$s (automatikoki itzulia)</string>
     <string name="download_live_unsupported">Ezin da ZUZENEKO bideo bat deskargatu</string>
     <string name="download_save_quick">Gorde Deskarga azkar gisa</string>
@@ -533,6 +545,13 @@
     <string name="dialog_ok">Ados</string>
     <string name="folder_picker_disabled">Sistemaren Fitxategiak aplikazioa desaktibatuta dago. Aktibatu karpeta bat aukeratzeko.</string>
     <string name="folder_picker_open_settings">Ireki ezarpenak</string>
+    <string name="folder_picker_title">Aukeratu musika-karpeta bat</string>
+    <string name="folder_picker_use_folder">Erabili karpeta hau</string>
+    <string name="folder_picker_empty">Ez dago karpetarik hemen</string>
+    <string name="folder_picker_storage_denied">Karpeta bat aukeratzeko, eman musika-fitxategietarako sarbidea ezarpenetan.</string>
+    <string name="folder_picker_companion_message">Gailu honek ez du karpeta-hautatzailerik. Karpetak aukeratzeko, deskargatu eta instalatu YMusic Files, YMusic-en laguntzaile txiki bat, esteka honetatik, eta saiatu berriro.</string>
+    <string name="folder_picker_companion_update">YMusic Files eguneratu egin behar da YMusic-en bertsio honekin funtziona dezan. Deskargatu eta instalatu azken bertsioa esteka honetatik, eta saiatu berriro.</string>
+    <string name="folder_picker_companion_open">Ireki esteka</string>
     <string name="folder_picker_missing">Gailu honek ez du karpeta-hautatzailerik; beraz, ezin da karpetarik aukeratu.</string>
     <string name="error_supervised_account">Google kontu hau gainbegiratuta dago; beraz, ezin da YouTube hemen erabili. Amaitu saioa edo aldatu beste kontu batera.</string>
     <string name="settings_player_cache">Erreproduzigailuaren cachea</string>
@@ -678,4 +697,48 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Tamaina</string>
+    <string name="caption_size_preview">Azpitituluak honela ikusiko dira</string>
+    <string name="settings_caption_style">Azpitituluen estiloa</string>
+    <string name="settings_caption_style_hint">Bideoko azpitituluen tamaina, kolorea eta atzeko planoa</string>
+    <string name="caption_text_color">Testuaren kolorea</string>
+    <string name="caption_background">Atzeko planoa</string>
+    <string name="caption_background_opacity">Atzeko planoaren opakutasuna</string>
+    <string name="download_quality_save">Aurrezpena</string>
+    <string name="download_quality_medium">Ertaina</string>
+    <string name="download_quality_best">Onena</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows-ek YMusic-en zati bat blokeatu du.</string>
+    <string name="media_engine_unavailable">Ezin da musika eta bideorik erreproduzitu hemen, baina oraindik ere arakatu eta bilatu dezakezu.</string>
+    <string name="native_blocked_help">Laneko edo ikastetxeko ordenagailu batean, eskatu administratzaileari YMusic baimentzeko. Zure ordenagailuan, begiratu Smart App Control Windows Security atalean.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Freskatzen</string>
+    <string name="a11y_loading">Kargatzen</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Hautatu guztiak</string>
+    <string name="downloads_action_select">Hautatu</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d hautatuta</item>
+        <item quantity="other">%1$d hautatuta</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">%1$d deskarga zerrendatik kendu nahi duzu?</item>
+        <item quantity="other">%1$d deskarga zerrendatik kendu nahi dituzu?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Amaitutako fitxategiak gailu honetan geratzen dira.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">%1$d fitxategi ezabatu nahi duzu?</item>
+        <item quantity="other">%1$d fitxategi ezabatu nahi dituzu?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Ezabatutako fitxategiak ezin dira berreskuratu.</string>
+    <string name="downloads_cancel_selected">Bertan behera utzi deskargak</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">%1$d deskarga bertan behera utzi nahi duzu?</item>
+        <item quantity="other">%1$d deskarga bertan behera utzi nahi dituzu?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Orain arte deskargatutakoa ezabatu egingo da.</string>
+    <string name="downloads_cancel_selected_keep">Mantendu</string>
+    <string name="data_dir_unusable">YMusic-ek ezin du bere datu-karpeta ireki, %1$s. Ziurtatu idatz dezakezun karpeta bat dela, eta ireki berriro YMusic. (%2$s)</string>
 </resources>

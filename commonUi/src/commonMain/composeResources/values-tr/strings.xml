@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Keşfet</string>
     <string name="section_yt_music">YT Music</string>
@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">Oynatma listesinden kaldır</string>
     <string name="playlist_delete_title">Oynatma listesi silinsin mi?</string>
     <string name="playlist_delete_message">“%1$s” kaldırılacak. Şarkılar kitaplığınızda kalır.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">%1$d şarkı oynatma listesinden kaldırılsın mı?</item>
+        <item quantity="other">%1$d şarkı oynatma listesinden kaldırılsın mı?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Şarkılar kitaplığınızda kalır.</string>
     <string name="add_to_playlist_new">Yeni oynatma listesi…</string>
     <string name="playlist_recent_play">Son çalınanlar</string>
     <string name="playlist_top_tracks">Hit parçalar</string>
@@ -255,7 +260,6 @@
     <string name="settings_debug">Hata ayıklama</string>
     <string name="settings_show_fps">FPS'yi göster</string>
     <string name="settings_show_fps_hint">Şimdi Çalıyor videosunun üzerinde saniyedeki kare sayısını gösterir. Duraklatıldığında veya ekrandan çıktığınızda ölçüm durur.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_licenses">Açık kaynak lisansları</string>
     <string name="settings_terms">Koşullar ve gizlilik</string>
     <string name="settings_licenses_intro">YMusic, GNU GPL v3.0 kapsamında açık kaynaklıdır. Şu bileşenleri içerir:</string>
@@ -292,6 +296,10 @@
     <string name="cd_search">Ara</string>
     <string name="cd_back">Geri</string>
     <string name="cd_clear">Temizle</string>
+    <string name="cd_voice_search">Sesle ara</string>
+    <string name="voice_search_press_ok">Sesle aramak için Tamam'a basın</string>
+    <string name="voice_search_listening">Dinleniyor…</string>
+    <string name="voice_search_missed">Anlaşılamadı. Tekrar denemek için Tamam'a basın</string>
     <string name="cd_close">Kapat</string>
     <string name="cd_more">Diğer</string>
     <string name="cd_collapse">Daralt</string>
@@ -301,10 +309,14 @@
     <string name="cd_download">İndir</string>
     <string name="cd_fullscreen">Tam ekran</string>
     <string name="cd_exit_fullscreen">Tam ekrandan çık</string>
+    <string name="cd_show_queue">Sırayı göster</string>
+    <string name="cd_hide_queue">Sırayı gizle</string>
     <string name="cd_fit_video">Videoyu sığdır</string>
     <string name="cd_fill_video">Ekranı doldur</string>
-    <string name="cd_lock_rotation">Döndürmeyi kilitle</string>
-    <string name="cd_unlock_rotation">Döndürme kilidini aç</string>
+    <string name="cd_screen_rotation">Ekran döndürme</string>
+    <string name="rotation_lock_landscape">Yatay kilitle</string>
+    <string name="rotation_lock_portrait">Dikey kilitle</string>
+    <string name="rotation_free">Serbest döndürme</string>
     <string name="cd_rewind10">10 saniye geri sar</string>
     <string name="cd_forward10">10 saniye ileri sar</string>
     <string name="cd_repeat_off">Tekrarla: kapalı</string>
@@ -413,6 +425,8 @@
     <string name="settings_audio_focus_apps">Diğer uygulamalar ses çaldığında duraklat</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">YouTube videolarındaki sponsorlu bölümleri otomatik atlar. Bir video için Şimdi Çalıyor'dan kapatabilirsiniz.</string>
+    <string name="settings_stable_volume">Sabit ses seviyesi</string>
+    <string name="settings_stable_volume_hint">Yüksek ve alçak bölümleri dengeler, her şarkıyı benzer ses seviyesinde çalar.</string>
     <string name="sponsor_block_included">Bu video için SponsorBlock etkin</string>
     <string name="sponsor_block_excluded">Bu video için SponsorBlock devre dışı</string>
     <string name="settings_sound">Ses</string>
@@ -457,11 +471,9 @@
     <string name="download_more_qualities">+%1$d daha</string>
     <string name="download_down_to">%1$s değerine kadar</string>
     <string name="download_less">Daha az</string>
-    <string name="download_webm_detail">WebM · orijinal akış</string>
+    <string name="download_webm_detail">Opus · orijinal akış</string>
     <string name="download_m4a_detail">AAC · orijinal akış</string>
-    <string name="download_mp3_detail">%1$d kbps · her yerde çalar</string>
-    <string name="settings_mp3_source_bitrate">MP3'ü orijinal bit hızında indir</string>
-    <string name="settings_mp3_source_bitrate_hint">MP3'ü 320 kbps yerine yaklaşık 256 kbps (değişken bit hızı) ile kodla. Daha küçük dosyalar, aynı kalite.</string>
+    <string name="download_mp3_detail">Her yerde çalar</string>
     <string name="download_audio_track">Ses parçası</string>
     <string name="download_captions">Altyazılar</string>
     <string name="download_captions_off">Kapalı</string>
@@ -488,7 +500,7 @@
     <string name="download_no_subtitles">Mevcut değil</string>
     <string name="dialog_ok_done">Bitti</string>
     <string name="download_captions_as_lyrics">%1$s · şarkı sözü olarak</string>
-    <string name="download_lyrics_note">MP3, altyazıları şarkı sözü olarak saklar; şarkı sözlerini okuyan oynatıcılar bunları gösterir.</string>
+    <string name="download_lyrics_note">Bu biçim, altyazıları şarkı sözü olarak saklar; şarkı sözlerini okuyan oynatıcılar bunları gösterir.</string>
     <string name="download_caption_translated">%1$s (otomatik çeviri)</string>
     <string name="download_live_unsupported">CANLI video indirilemez</string>
     <string name="download_save_quick">Hızlı indirme olarak kaydet</string>
@@ -533,6 +545,13 @@
     <string name="dialog_ok">Tamam</string>
     <string name="folder_picker_disabled">Sistemin Dosyalar uygulaması kapalı. Klasör seçmek için açın.</string>
     <string name="folder_picker_open_settings">Ayarları aç</string>
+    <string name="folder_picker_title">Müzik klasörü seçin</string>
+    <string name="folder_picker_use_folder">Bu klasörü kullan</string>
+    <string name="folder_picker_empty">Burada klasör yok</string>
+    <string name="folder_picker_storage_denied">Klasör seçmek için ayarlardan müzik dosyalarınıza erişime izin verin.</string>
+    <string name="folder_picker_companion_message">Bu cihazda klasör seçici yok. Klasör seçmek için YMusic'in küçük yardımcı uygulaması YMusic Files'ı bu bağlantıdan indirip yükleyin, ardından tekrar deneyin.</string>
+    <string name="folder_picker_companion_update">YMusic Files'ın YMusic'in bu sürümüyle çalışması için güncellenmesi gerekiyor. En son sürümü bu bağlantıdan indirip yükleyin, ardından tekrar deneyin.</string>
+    <string name="folder_picker_companion_open">Bağlantıyı aç</string>
     <string name="folder_picker_missing">Bu cihazda klasör seçici yok, bu nedenle klasör seçilemiyor.</string>
     <string name="error_supervised_account">Bu Google hesabı denetimli olduğu için YouTube burada kullanılamaz. Oturumu kapatın veya başka bir hesaba geçin.</string>
     <string name="settings_player_cache">Oynatıcı önbelleği</string>
@@ -678,4 +697,48 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Boyut</string>
+    <string name="caption_size_preview">Altyazılar böyle görünecek</string>
+    <string name="settings_caption_style">Altyazı stili</string>
+    <string name="settings_caption_style_hint">Video altyazılarının boyutu, rengi ve arka planı</string>
+    <string name="caption_text_color">Metin rengi</string>
+    <string name="caption_background">Arka plan</string>
+    <string name="caption_background_opacity">Arka plan opaklığı</string>
+    <string name="download_quality_save">Tasarruf</string>
+    <string name="download_quality_medium">Orta</string>
+    <string name="download_quality_best">En iyi</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows, YMusic'in bir bölümünü engelledi.</string>
+    <string name="media_engine_unavailable">Müzik ve videolar burada oynatılamıyor ancak göz atmaya ve aramaya devam edebilirsiniz.</string>
+    <string name="native_blocked_help">İş veya okul bilgisayarında yöneticinizden YMusic'e izin vermesini isteyin. Kendi bilgisayarınızda Windows Güvenliği'ndeki Akıllı Uygulama Denetimi'ni kontrol edin.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Yenileniyor</string>
+    <string name="a11y_loading">Yükleniyor</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Tümünü seç</string>
+    <string name="downloads_action_select">Seç</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d seçildi</item>
+        <item quantity="other">%1$d seçildi</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">%1$d indirme listeden kaldırılsın mı?</item>
+        <item quantity="other">%1$d indirme listeden kaldırılsın mı?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Tamamlanan dosyalar bu cihazda kalır.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">%1$d dosya silinsin mi?</item>
+        <item quantity="other">%1$d dosya silinsin mi?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Silinen dosyalar kurtarılamaz.</string>
+    <string name="downloads_cancel_selected">İndirmeleri iptal et</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">%1$d indirme iptal edilsin mi?</item>
+        <item quantity="other">%1$d indirme iptal edilsin mi?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Şimdiye kadar indirilenler silinecek.</string>
+    <string name="downloads_cancel_selected_keep">Koru</string>
+    <string name="data_dir_unusable">YMusic veri klasörünü (%1$s) açamıyor. Bunun yazabildiğiniz bir klasör olduğundan emin olun, ardından YMusic'i yeniden açın. (%2$s)</string>
 </resources>

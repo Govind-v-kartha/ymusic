@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <string name="section_discover">Khám phá</string>
     <string name="section_yt_music">YT Music</string>
     <string name="section_library">Thư viện</string>
@@ -228,6 +228,10 @@
     <string name="menu_remove_from_playlist">Xóa khỏi danh sách phát</string>
     <string name="playlist_delete_title">Xóa danh sách phát?</string>
     <string name="playlist_delete_message">“%1$s” sẽ bị xóa. Các bài hát vẫn còn trong thư viện của bạn.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="other">Xóa %1$d bài hát khỏi danh sách phát?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Các bài hát vẫn còn trong thư viện của bạn.</string>
     <string name="add_to_playlist_new">Danh sách phát mới…</string>
     <string name="playlist_recent_play">Nghe gần đây</string>
     <string name="playlist_top_tracks">Bài hát nổi bật</string>
@@ -289,7 +293,6 @@
     <string name="settings_debug">Gỡ lỗi</string>
     <string name="settings_show_fps">Hiện FPS</string>
     <string name="settings_show_fps_hint">Hiện số khung hình mỗi giây trên video Đang phát. Ngừng đo khi tạm dừng hoặc khi rời màn hình đó.</string>
-    <string name="overlay_fps">%1$d fps</string>
     <string name="settings_changelog">Nhật ký thay đổi</string>
     <string name="settings_source_code">Mã nguồn</string>
     <string name="settings_licenses">Giấy phép mã nguồn mở</string>
@@ -329,6 +332,10 @@
     <string name="cd_search">Tìm kiếm</string>
     <string name="cd_back">Quay lại</string>
     <string name="cd_clear">Xóa</string>
+    <string name="cd_voice_search">Tìm kiếm bằng giọng nói</string>
+    <string name="voice_search_press_ok">Nhấn OK để tìm kiếm bằng giọng nói</string>
+    <string name="voice_search_listening">Đang nghe…</string>
+    <string name="voice_search_missed">Không nghe rõ. Nhấn OK để thử lại</string>
     <string name="cd_close">Đóng</string>
     <string name="cd_more">Thêm</string>
     <string name="cd_collapse">Thu gọn</string>
@@ -340,11 +347,15 @@
     <string name="cd_download">Tải xuống</string>
     <string name="cd_fullscreen">Toàn màn hình</string>
     <string name="cd_exit_fullscreen">Thoát toàn màn hình</string>
+    <string name="cd_show_queue">Hiện hàng đợi</string>
+    <string name="cd_hide_queue">Ẩn hàng đợi</string>
     <string name="cd_minimize">Thu nhỏ</string>
     <string name="cd_fit_video">Vừa khít</string>
     <string name="cd_fill_video">Phóng đầy</string>
-    <string name="cd_lock_rotation">Khóa xoay</string>
-    <string name="cd_unlock_rotation">Mở khóa xoay</string>
+    <string name="cd_screen_rotation">Xoay màn hình</string>
+    <string name="rotation_lock_landscape">Khóa ngang</string>
+    <string name="rotation_lock_portrait">Khóa dọc</string>
+    <string name="rotation_free">Xoay tự do</string>
     <string name="cd_rewind10">Tua lùi 10 giây</string>
     <string name="cd_forward10">Tua tới 10 giây</string>
     <string name="cd_repeat_off">Lặp lại: tắt</string>
@@ -383,6 +394,8 @@
     <string name="settings_audio_focus_apps">Tạm dừng khi ứng dụng khác phát âm thanh</string>
     <string name="settings_sponsor_block">Chặn quảng cáo trong video</string>
     <string name="settings_sponsor_block_hint">Tự động bỏ qua các đoạn được tài trợ trong video YouTube. Tắt cho một video từ Đang phát.</string>
+    <string name="settings_stable_volume">Âm lượng ổn định</string>
+    <string name="settings_stable_volume_hint">Cân bằng đoạn to và nhỏ, phát mọi bài hát ở mức âm lượng tương tự nhau.</string>
     <string name="sponsor_block_included">Chặn quảng cáo trong video này</string>
     <string name="sponsor_block_excluded">Bỏ chặn quảng cáo trong video này</string>
     <string name="settings_sound">Âm thanh</string>
@@ -518,11 +531,9 @@
     <string name="download_more_qualities">+%1$d nữa</string>
     <string name="download_down_to">xuống %1$s</string>
     <string name="download_less">Thu gọn</string>
-    <string name="download_webm_detail">WebM · luồng gốc</string>
+    <string name="download_webm_detail">Opus · luồng gốc</string>
     <string name="download_m4a_detail">AAC · luồng gốc</string>
-    <string name="download_mp3_detail">%1$d kbps · phát ở mọi nơi</string>
-    <string name="settings_mp3_source_bitrate">Tải MP3 với bitrate gốc</string>
-    <string name="settings_mp3_source_bitrate_hint">Mã hóa MP3 ở khoảng 256 kbps (bitrate thay đổi) thay vì 320 kbps. Tệp nhỏ hơn, chất lượng như nhau.</string>
+    <string name="download_mp3_detail">Phát ở mọi nơi</string>
     <string name="download_audio_track">Bản âm thanh</string>
     <string name="download_captions">Phụ đề</string>
     <string name="download_captions_off">Tắt</string>
@@ -552,7 +563,7 @@
     <string name="download_no_subtitles">Không có</string>
     <string name="dialog_ok_done">Xong</string>
     <string name="download_captions_as_lyrics">%1$s · dạng lời bài hát</string>
-    <string name="download_lyrics_note">MP3 lưu phụ đề dưới dạng lời bài hát, hiển thị trong trình phát hỗ trợ lời bài hát.</string>
+    <string name="download_lyrics_note">Định dạng này lưu phụ đề dưới dạng lời bài hát, hiển thị trong trình phát hỗ trợ lời bài hát.</string>
     <string name="download_caption_translated">%1$s (dịch tự động)</string>
     <string name="download_live_unsupported">Không thể tải video đang phát trực tiếp</string>
     <string name="download_save_quick">Lưu làm Tải nhanh</string>
@@ -603,6 +614,12 @@
     <string name="dialog_ok">OK</string>
     <string name="folder_picker_disabled">Ứng dụng Tệp của hệ thống đang bị tắt. Hãy bật nó lên để chọn thư mục.</string>
     <string name="folder_picker_open_settings">Mở cài đặt</string>
+    <string name="folder_picker_use_folder">Dùng thư mục này</string>
+    <string name="folder_picker_empty">Không có thư mục nào</string>
+    <string name="folder_picker_storage_denied">Hãy cho phép truy cập tệp nhạc trong phần cài đặt để chọn thư mục.</string>
+    <string name="folder_picker_companion_message">Thiết bị này không có trình chọn thư mục. Để chọn thư mục, hãy tải và cài YMusic Files, một ứng dụng trợ giúp nhỏ cho YMusic, từ đường dẫn này rồi thử lại.</string>
+    <string name="folder_picker_companion_update">YMusic Files cần được cập nhật để dùng được với phiên bản YMusic này. Hãy tải và cài phiên bản mới nhất từ đường dẫn này rồi thử lại.</string>
+    <string name="folder_picker_companion_open">Mở đường dẫn</string>
     <string name="folder_picker_missing">Thiết bị này không có trình chọn thư mục nên không thể chọn thư mục.</string>
     <string name="error_supervised_account">Tài khoản Google này đang được giám sát nên không thể dùng YouTube ở đây. Hãy đăng xuất hoặc chuyển sang tài khoản khác.</string>
     <string name="captcha_verify">Xác minh</string>
@@ -792,4 +809,44 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Cỡ chữ</string>
+    <string name="caption_size_preview">Phụ đề sẽ trông như thế này</string>
+    <string name="settings_caption_style">Kiểu phụ đề</string>
+    <string name="settings_caption_style_hint">Cỡ chữ, màu và nền của phụ đề video</string>
+    <string name="caption_text_color">Màu chữ</string>
+    <string name="caption_background">Nền</string>
+    <string name="caption_background_opacity">Độ mờ của nền</string>
+    <string name="download_quality_save">Tiết kiệm</string>
+    <string name="download_quality_medium">Trung bình</string>
+    <string name="download_quality_best">Tốt nhất</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows đã chặn một phần của YMusic.</string>
+    <string name="media_engine_unavailable">Không thể phát nhạc và video tại đây, nhưng bạn vẫn có thể duyệt và tìm kiếm.</string>
+    <string name="native_blocked_help">Trên máy tính cơ quan hoặc trường học, hãy nhờ quản trị viên cho phép YMusic. Trên máy tính của bạn, hãy kiểm tra Smart App Control trong Bảo mật Windows.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Đang làm mới</string>
+    <string name="a11y_loading">Đang tải</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Chọn tất cả</string>
+    <string name="downloads_action_select">Chọn</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="other">Đã chọn %1$d</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="other">Gỡ %1$d mục tải xuống khỏi danh sách?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Các tệp đã tải xong vẫn được giữ trên thiết bị này.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="other">Xóa %1$d tệp?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Không thể khôi phục tệp đã xóa.</string>
+    <string name="downloads_cancel_selected">Hủy tải xuống</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="other">Hủy %1$d mục tải xuống?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Phần đã tải xuống đến nay sẽ bị xóa.</string>
+    <string name="downloads_cancel_selected_keep">Giữ lại</string>
+    <string name="data_dir_unusable">YMusic không thể mở thư mục dữ liệu của ứng dụng, %1$s. Hãy đảm bảo đó là thư mục bạn có thể ghi vào, rồi mở lại YMusic. (%2$s)</string>
 </resources>

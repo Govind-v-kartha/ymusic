@@ -28,9 +28,8 @@ compose.resources {
 }
 
 val desktopVersion = appVersionName()
-// BUMP ON EVERY RELEASE. The update check compares this and nothing else — desktopVersion is a
-// display string. Desktop counts separately from androidApp's versionCode (separate cadence).
-val desktopVersionCode = 18
+// The update check compares this and nothing else — desktopVersion is a display string.
+val desktopVersionCode = appVersionCode()
 version = desktopVersion
 
 /** The first candidate JDK that carries jpackage — the marker for "full JDK, not a JBR/JRE". */
@@ -88,6 +87,24 @@ if (ffmpegForDev != null) {
         }
 }
 
+// Dev runs live in the checkout's workspace data dir (tools/dev-data.sh) and name its branch in the
+// window title. An explicit YMUSIC_DATA_DIR other than the workspace's own jvm/ keeps its one folder,
+// with no workspace. Run tasks only: a packaged launcher never carries these.
+val devRunWorkspace: DevWorkspace? by lazy {
+    val explicitDir = providers.environmentVariable("YMUSIC_DATA_DIR").orNull?.takeIf { it.isNotBlank() }
+    devWorkspace()?.takeIf { workspace ->
+        explicitDir == null || File(explicitDir).absoluteFile == File(workspace.root, "jvm").absoluteFile
+    }
+}
+val devRunBranch: String? by lazy { devBranch() }
+tasks.withType<JavaExec>().matching { !it.name.contains("Distributable") }.configureEach {
+    devRunWorkspace?.let { workspace ->
+        environment("YMUSIC_DATA_DIR", File(workspace.root, "jvm").path)
+        systemProperty("ymusic.devWorkspace", workspace.name)
+    }
+    devRunBranch?.let { systemProperty("ymusic.devBranch", it) }
+}
+
 // Host ffmpeg pack (CLI + libav DSOs) plus the MSE JNI that links the same libav, into compose
 // app-resources — the one copy of each library a package carries (:mse's jar copy is stripped
 // below). Each library ships once, under the soname the CLI and libav itself link against: the
@@ -141,7 +158,7 @@ val stagePackedFfmpeg by tasks.registering(Copy::class) {
 }
 
 // jpackage copies app resources without their mode bits, so the bundled CLI arrives unexecutable and
-// the app falls back to whatever ffmpeg is on PATH. Installers are made from this image.
+// the app falls back to whatever ffmpeg is on PATH.
 tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDistributable" }.configureEach {
     val imageDir = layout.buildDirectory.dir("compose/binaries")
     doLast {
@@ -150,6 +167,32 @@ tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDi
             .forEach { check(it.setExecutable(true, false)) { "could not mark $it executable" } }
     }
 }
+
+// The .deb task never runs the image task above, so the CLI's mode is restored inside the package.
+tasks.withType<AbstractJPackageTask>()
+    .matching { it.name == "packageDeb" || it.name == "packageReleaseDeb" }
+    .configureEach {
+        val debDir = destinationDir
+        val unpackDir = layout.buildDirectory.dir("tmp/$name/unpacked")
+        doLast {
+            fun dpkgDeb(vararg args: String) {
+                val process = ProcessBuilder("dpkg-deb", *args).redirectErrorStream(true).start()
+                val output = process.inputStream.readBytes().decodeToString()
+                check(process.waitFor() == 0) { "dpkg-deb ${args.joinToString(" ")} failed: $output" }
+            }
+            val deb = debDir.get().asFile.listFiles { file -> file.extension == "deb" }.orEmpty().single()
+            val root = unpackDir.get().asFile.apply {
+                deleteRecursively()
+                mkdirs()
+            }
+            dpkgDeb("--raw-extract", deb.path, root.path)
+            val cli = root.walkTopDown()
+                .single { it.isFile && it.name == ffmpegPackedName && it.parentFile.name == "resources" }
+            check(cli.setExecutable(true, false)) { "could not mark $cli executable" }
+            dpkgDeb("--root-owner-group", "--build", root.path, deb.path)
+            root.deleteRecursively()
+        }
+    }
 
 /**
  * Point the MSE JNI at the libav sonames staged beside it (it was linked against the full-version
@@ -176,9 +219,11 @@ fun relinkMacJni(jni: File) {
 val generateBuildConfig by tasks.registering {
     val dsn = sentryDsn()
     val release = "ymusic-desktop@$desktopVersion+${gitCommit()}"
+    val environment = sentryEnvironment()
     val outDir = layout.buildDirectory.dir("generated/buildconfig/kotlin")
     inputs.property("dsn", dsn)
     inputs.property("release", release)
+    inputs.property("environment", environment)
     inputs.property("engineJsVersion", Versions.engineJsVersion)
     inputs.property("versionCode", desktopVersionCode)
     inputs.property("updatePublicKey", updatePublicKeyValue)
@@ -195,6 +240,7 @@ val generateBuildConfig by tasks.registering {
 
             internal const val SENTRY_DSN = "$dsn"
             internal const val SENTRY_RELEASE = "$release"
+            internal const val SENTRY_ENVIRONMENT = "$environment"
 
             // The jar's engine_ymusic.js resource revision (Versions.engineJsVersion).
             internal const val ENGINE_JS_VERSION: Long = ${Versions.engineJsVersion}L
@@ -301,15 +347,18 @@ compose.desktop {
         fullJdkHome?.let { javaHome = it }
         // Compose SwingPanel (MSE blit) needs AWT internals opened on the JBR/JDK.
         // Heap: without these, packaged HotSpot picks ~1/4 RAM (16g here) and
-        // InitialHeapSize=Xmx. Live use was ~50–97m objects / ~38m JIT code.
+        // InitialHeapSize=Xmx. Live use peaks ~31m browsing + video; Xmx keeps room for big libraries.
+        // GC threads: HotSpot sizes them by core count, and each parallel one costs ~2MB of queues.
         // Skia GPU cache default is 256m.
         jvmArgs(
             "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
             "--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED",
             "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
             "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED",
-            "-Xms96m",
-            "-Xmx256m",
+            "-Xms32m",
+            "-Xmx128m",
+            "-XX:ParallelGCThreads=4",
+            "-XX:ConcGCThreads=1",
             "-XX:ReservedCodeCacheSize=64m",
             "-Dskiko.gpu.resourceCacheLimit=64M",
             // POSIX_SPAWN execs the runtime's jspawnhelper, which an update replaces under the running
@@ -320,7 +369,7 @@ compose.desktop {
         // optimization — dead-code removal is the point (material-icons-extended alone is 37MB of
         // mostly-unused icon classes). Reflection/JNI/ServiceLoader keeps: proguard-rules.pro.
         buildTypes.release.proguard {
-            version.set("7.7.0")
+            version.set("7.10.0")
             optimize.set(false)
             obfuscate.set(false)
             configurationFiles.from(project.file("proguard-rules.pro"))
@@ -339,7 +388,8 @@ compose.desktop {
                 // artwork from src/jvmMain/resources/ymusic_dock.png. macOS 26+ draws the
                 // CFBundleIconName icon from macos/Assets.car instead (installMacIconAssets).
                 iconFile.set(project.file("ymusic.icns"))
-                // ymusic:// links open the app (Main.kt's open-URI handler takes them).
+                // ymusic:// links open the app (Main.kt's open-URI handler takes them). Media files
+                // list it under Open With (its open-file handler); Alternate never claims a default.
                 infoPlist {
                     extraKeysRawXml = """
                         <key>CFBundleIconName</key>
@@ -351,6 +401,39 @@ compose.desktop {
                                 <string>io.ymusic.desktop</string>
                                 <key>CFBundleURLSchemes</key>
                                 <array><string>ymusic</string></array>
+                            </dict>
+                        </array>
+                        <key>CFBundleDocumentTypes</key>
+                        <array>
+                            <dict>
+                                <key>CFBundleTypeName</key>
+                                <string>Media file</string>
+                                <key>CFBundleTypeRole</key>
+                                <string>Viewer</string>
+                                <key>LSHandlerRank</key>
+                                <string>Alternate</string>
+                                <key>LSItemContentTypes</key>
+                                <array>
+                                    <string>public.mp3</string>
+                                    <string>com.apple.m4a-audio</string>
+                                    <string>public.mpeg-4-audio</string>
+                                    <string>public.aac-audio</string>
+                                    <string>org.xiph.flac</string>
+                                    <string>com.microsoft.waveform-audio</string>
+                                    <string>public.mpeg-4</string>
+                                    <string>com.apple.m4v-video</string>
+                                    <string>com.apple.quicktime-movie</string>
+                                </array>
+                            </dict>
+                            <dict>
+                                <key>CFBundleTypeName</key>
+                                <string>Media file</string>
+                                <key>CFBundleTypeRole</key>
+                                <string>Viewer</string>
+                                <key>LSHandlerRank</key>
+                                <string>Alternate</string>
+                                <key>CFBundleTypeExtensions</key>
+                                <array><string>m4b</string><string>ogg</string><string>oga</string><string>opus</string><string>mka</string><string>webm</string><string>mkv</string></array>
                             </dict>
                         </array>
                     """.trimIndent()
@@ -424,6 +507,13 @@ val hostOs = org.gradle.internal.os.OperatingSystem.current().let {
 }
 val hostArm64 = System.getProperty("os.arch").lowercase() in setOf("aarch64", "arm64")
 
+/** What the .desktop entry offers to open; the demuxers the packed ffmpeg has. */
+val linuxMimeTypes = listOf(
+    "audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/x-m4b", "audio/aac", "audio/flac", "audio/x-flac", "audio/wav",
+    "audio/x-wav", "audio/ogg", "audio/opus", "audio/webm", "audio/x-matroska", "video/mp4", "video/x-m4v",
+    "video/quicktime", "video/webm", "video/x-matroska",
+).joinToString(";", postfix = ";")
+
 /** `macos-x64`, `windows-x64`, …: the update service's platform key, and the installer's suffix. */
 val hostPlatform = "$hostOs-${if (hostArm64) "arm64" else "x64"}"
 
@@ -471,7 +561,8 @@ if (hostOs == "linux") {
             val control = File(root, "DEBIAN/control")
             control.writeText(control.readText().trimEnd() + "\nHomepage: https://ymusic.io\n")
             root.walk().filter { it.isFile && it.name.endsWith(".desktop") }.forEach {
-                it.writeText(it.readText().trimEnd() + "\nStartupWMClass=io-ymusic-desktop-MainKt\n")
+                val lines = it.readLines().map { line -> if (line.startsWith("Exec=")) "$line %F" else line }
+                it.writeText((lines + "StartupWMClass=io-ymusic-desktop-MainKt" + "MimeType=$linuxMimeTypes").joinToString("\n", postfix = "\n"))
             }
             run("dpkg-deb", "--root-owner-group", "--build", root.path, deb.path)
             root.deleteRecursively()

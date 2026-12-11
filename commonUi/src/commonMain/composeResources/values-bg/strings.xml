@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Откриване</string>
     <string name="section_yt_music">YT Music</string>
@@ -199,6 +199,11 @@
     <string name="menu_remove_from_playlist">Премахни от плейлиста</string>
     <string name="playlist_delete_title">Да се изтрие ли плейлистът?</string>
     <string name="playlist_delete_message">„%1$s“ ще бъде премахнат. Песните остават в библиотеката ви.</string>
+    <plurals name="playlist_remove_selected_title">
+        <item quantity="one">Да се премахне ли %1$d песен от плейлиста?</item>
+        <item quantity="other">Да се премахнат ли %1$d песни от плейлиста?</item>
+    </plurals>
+    <string name="playlist_remove_selected_message">Песните остават в библиотеката ви.</string>
     <string name="add_to_playlist_new">Нов плейлист…</string>
     <string name="playlist_recent_play">Скорошни</string>
     <string name="playlist_top_tracks">Топ песни</string>
@@ -255,7 +260,6 @@
     <string name="settings_debug">Отстраняване на грешки</string>
     <string name="settings_show_fps">Показвай FPS</string>
     <string name="settings_show_fps_hint">Показва кадрите в секунда върху видеото в „Сега се изпълнява“. Отчитането спира при пауза или когато напуснете екрана.</string>
-    <string name="overlay_fps">%1$d кадъра/с</string>
     <string name="settings_licenses">Лицензи за отворен код</string>
     <string name="settings_terms">Условия и поверителност</string>
     <string name="settings_licenses_intro">YMusic е с отворен код под лиценз GNU GPL v3.0. Включва следните компоненти:</string>
@@ -292,6 +296,10 @@
     <string name="cd_search">Търсене</string>
     <string name="cd_back">Назад</string>
     <string name="cd_clear">Изчисти</string>
+    <string name="cd_voice_search">Търсене с глас</string>
+    <string name="voice_search_press_ok">Натиснете OK за търсене с глас</string>
+    <string name="voice_search_listening">Слуша се…</string>
+    <string name="voice_search_missed">Не беше разпознато. Натиснете OK, за да опитате отново</string>
     <string name="cd_close">Затвори</string>
     <string name="cd_more">Още</string>
     <string name="cd_collapse">Свий</string>
@@ -301,10 +309,14 @@
     <string name="cd_download">Изтегли</string>
     <string name="cd_fullscreen">На цял екран</string>
     <string name="cd_exit_fullscreen">Изход от цял екран</string>
+    <string name="cd_show_queue">Покажи опашката</string>
+    <string name="cd_hide_queue">Скрий опашката</string>
     <string name="cd_fit_video">Побери видеото</string>
     <string name="cd_fill_video">Запълни екрана</string>
-    <string name="cd_lock_rotation">Заключи завъртането</string>
-    <string name="cd_unlock_rotation">Отключи завъртането</string>
+    <string name="cd_screen_rotation">Завъртане на екрана</string>
+    <string name="rotation_lock_landscape">Заключване хоризонтално</string>
+    <string name="rotation_lock_portrait">Заключване вертикално</string>
+    <string name="rotation_free">Свободно завъртане</string>
     <string name="cd_rewind10">10 секунди назад</string>
     <string name="cd_forward10">10 секунди напред</string>
     <string name="cd_repeat_off">Повторение: изключено</string>
@@ -413,6 +425,8 @@
     <string name="settings_audio_focus_apps">Пауза, когато други приложения възпроизвеждат звук</string>
     <string name="settings_sponsor_block">SponsorBlock</string>
     <string name="settings_sponsor_block_hint">Автоматично пропуска спонсорираните сегменти във видеоклиповете в YouTube. Изключете за отделно видео от „Сега се изпълнява“.</string>
+    <string name="settings_stable_volume">Стабилна сила на звука</string>
+    <string name="settings_stable_volume_hint">Изравнява силните и тихите части и пуска всяка песен с близка сила на звука.</string>
     <string name="sponsor_block_included">SponsorBlock е включен за това видео</string>
     <string name="sponsor_block_excluded">SponsorBlock е изключен за това видео</string>
     <string name="settings_sound">Звук</string>
@@ -457,11 +471,9 @@
     <string name="download_more_qualities">Още %1$d</string>
     <string name="download_down_to">до %1$s</string>
     <string name="download_less">По-малко</string>
-    <string name="download_webm_detail">WebM · оригинален поток</string>
+    <string name="download_webm_detail">Opus · оригинален поток</string>
     <string name="download_m4a_detail">AAC · оригинален поток</string>
-    <string name="download_mp3_detail">%1$d kbps · върви навсякъде</string>
-    <string name="settings_mp3_source_bitrate">Изтегляне на MP3 с оригинален битрейт</string>
-    <string name="settings_mp3_source_bitrate_hint">Кодиране на MP3 с около 256 kbps (променлив битрейт) вместо 320 kbps. По-малки файлове, същото качество.</string>
+    <string name="download_mp3_detail">Върви навсякъде</string>
     <string name="download_audio_track">Аудиозапис</string>
     <string name="download_captions">Субтитри</string>
     <string name="download_captions_off">Изкл.</string>
@@ -488,7 +500,7 @@
     <string name="download_no_subtitles">Няма налични</string>
     <string name="dialog_ok_done">Готово</string>
     <string name="download_captions_as_lyrics">%1$s · като текст на песента</string>
-    <string name="download_lyrics_note">MP3 запазва субтитрите като текст на песента, който се показва от плейъри с поддръжка на текстове.</string>
+    <string name="download_lyrics_note">Този формат запазва субтитрите като текст на песента, който се показва от плейъри с поддръжка на текстове.</string>
     <string name="download_caption_translated">%1$s (автоматичен превод)</string>
     <string name="download_live_unsupported">Видеоклип НА ЖИВО не може да се изтегли</string>
     <string name="download_save_quick">Запази като бързо изтегляне</string>
@@ -533,6 +545,13 @@
     <string name="dialog_ok">OK</string>
     <string name="folder_picker_disabled">Системното приложение „Файлове“ е изключено. Включете го, за да изберете папка.</string>
     <string name="folder_picker_open_settings">Отвори настройките</string>
+    <string name="folder_picker_title">Изберете папка с музика</string>
+    <string name="folder_picker_use_folder">Използване на тази папка</string>
+    <string name="folder_picker_empty">Тук няма папки</string>
+    <string name="folder_picker_storage_denied">Разрешете достъп до музикалните си файлове в настройките, за да изберете папка.</string>
+    <string name="folder_picker_companion_message">Това устройство няма инструмент за избор на папки. За да избирате папки, изтеглете и инсталирайте YMusic Files – малко помощно приложение за YMusic, от тази връзка и опитайте отново.</string>
+    <string name="folder_picker_companion_update">YMusic Files трябва да се актуализира, за да работи с тази версия на YMusic. Изтеглете и инсталирайте най-новата версия от тази връзка и опитайте отново.</string>
+    <string name="folder_picker_companion_open">Отваряне на връзката</string>
     <string name="folder_picker_missing">Това устройство няма инструмент за избор на папка, затова не може да се избере папка.</string>
     <string name="error_supervised_account">Този профил в Google е под надзор, затова YouTube не може да се използва тук. Излезте или превключете към друг профил.</string>
     <string name="settings_player_cache">Кеш на плейъра</string>
@@ -678,4 +697,48 @@
     <string name="settings_language_any">Any language</string>
     <string name="playback_botguard_explanation">YouTube verification required. Please try again later or update the app.
 Code: %1$s</string>
+    <string name="settings_caption_size">Размер</string>
+    <string name="caption_size_preview">Субтитрите ще изглеждат така</string>
+    <string name="settings_caption_style">Стил на субтитрите</string>
+    <string name="settings_caption_style_hint">Размер, цвят и фон на видео субтитрите</string>
+    <string name="caption_text_color">Цвят на текста</string>
+    <string name="caption_background">Фон</string>
+    <string name="caption_background_opacity">Непрозрачност на фона</string>
+    <string name="download_quality_save">Икономично</string>
+    <string name="download_quality_medium">Средно</string>
+    <string name="download_quality_best">Най-добро</string>
+    <string name="download_kbps">%1$d kbps</string>
+
+    <!-- Windows refused a native library (desktop) -->
+    <string name="native_blocked">Windows блокира част от YMusic.</string>
+    <string name="media_engine_unavailable">Музиката и видеоклиповете не могат да се възпроизвеждат тук, но все още можете да разглеждате и търсите.</string>
+    <string name="native_blocked_help">На служебен или училищен компютър помолете администратора да разреши YMusic. На собствения си компютър проверете Smart App Control в „Защита на Windows“.</string>
+    <!-- A feed reloading in place (desktop) -->
+    <string name="a11y_refreshing">Опресняване</string>
+    <string name="a11y_loading">Зареждане</string>
+    <!-- Download manager multi-select -->
+    <string name="select_all">Избери всички</string>
+    <string name="downloads_action_select">Избери</string>
+    <plurals name="downloads_selected_count">
+        <item quantity="one">%1$d избран</item>
+        <item quantity="other">%1$d избрани</item>
+    </plurals>
+    <plurals name="downloads_remove_selected_title">
+        <item quantity="one">Да се премахне ли %1$d изтегляне от списъка?</item>
+        <item quantity="other">Да се премахнат ли %1$d изтегляния от списъка?</item>
+    </plurals>
+    <string name="downloads_remove_selected_message">Завършените файлове остават на това устройство.</string>
+    <plurals name="downloads_delete_selected_title">
+        <item quantity="one">Да се изтрие ли %1$d файл?</item>
+        <item quantity="other">Да се изтрият ли %1$d файла?</item>
+    </plurals>
+    <string name="downloads_delete_selected_message">Изтритите файлове не могат да бъдат възстановени.</string>
+    <string name="downloads_cancel_selected">Отказ на изтеглянията</string>
+    <plurals name="downloads_cancel_selected_title">
+        <item quantity="one">Да се откаже ли %1$d изтегляне?</item>
+        <item quantity="other">Да се откажат ли %1$d изтегляния?</item>
+    </plurals>
+    <string name="downloads_cancel_selected_message">Изтегленото досега ще бъде изтрито.</string>
+    <string name="downloads_cancel_selected_keep">Запазване</string>
+    <string name="data_dir_unusable">YMusic не може да отвори папката си с данни, %1$s. Уверете се, че е папка, в която можете да записвате, след което отворете YMusic отново. (%2$s)</string>
 </resources>

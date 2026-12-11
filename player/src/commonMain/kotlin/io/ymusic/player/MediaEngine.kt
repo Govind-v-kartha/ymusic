@@ -1,6 +1,7 @@
 package io.ymusic.player
 
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.math.pow
 
 /**
  * A resolved, playable source. The `Player` router picks an engine by variant; each engine plays
@@ -20,6 +21,12 @@ sealed interface PlayableItem {
      *  badge); null = discovered only once the engine loads the item. Lets a session surface show
      *  durations for every queue row, not just the loaded one. */
     val durationMs: Long?
+
+    /** The YouTube video this item plays: always set for [YtMedia]; for [LocalMedia], the video a download came from. */
+    val videoId: String?
+
+    /** What the facade multiplies into the volume for this item; 1 when its engine levels it. */
+    val loudnessScale: Float get() = 1f
 
     val repeatKey: String
         get() = when (this) {
@@ -55,7 +62,14 @@ sealed interface PlayableItem {
         val thumbnailUrl: String? = null,
         override val durationMs: Long? = null,
         val playlistCode: String? = null,
+        /** dB from the file's measured loudness to its target; null when unmeasured. */
+        val loudnessGainDb: Double? = null,
+        override val videoId: String? = null,
     ) : PlayableItem {
+        /** YouTube's rule, softened: loud files come down toward the target, quiet ones are never raised. */
+        override val loudnessScale: Float
+            get() = loudnessGainDb?.let { softenedLoudnessGain(10.0.pow(minOf(it, 0.0) / 20).toFloat()) } ?: 1f
+
         override val displayTitle: String get() = title ?: uri.substringAfterLast('/')
         override val displaySubtitle: String? get() = listOfNotNull(artist, album).joinToString(" · ").ifEmpty { null }
         override val displayThumbnailUrl: String? get() = thumbnailUrl
@@ -69,7 +83,7 @@ sealed interface PlayableItem {
      * [Progress.seekable] — DVR live is seekable, head-only live is not.
      */
     data class YtMedia(
-        val videoId: String,
+        override val videoId: String,
         val title: String? = null,
         val artist: String? = null,
         val thumbnailUrl: String? = null,
@@ -184,6 +198,12 @@ interface MediaEngine<in S : PlayableItem> {
 
     /** Pictures presented since attach. 0 when the backend has no counter. */
     fun presentedFrames(): Int = 0
+
+    /** Pictures dropped for missing their time since the current load. 0 when the backend has no counter. */
+    fun droppedFrames(): Int = 0
+
+    /** The video decoder in use, e.g. "hw vp9"; null when unknown. Main thread: off it the engine may free its host mid-call. */
+    fun videoDecoder(): String? = null
 
     /** Releases native resources. The instance is unusable afterwards. Idempotent. */
     fun release()

@@ -21,6 +21,12 @@ enum class LoopMode {
  * changes only on the next setQueue; null when nothing is queued. [more] is set when the queue
  * has a [QueueSource] to grow from.
  */
+/** Where a queue came from, for the playback log. */
+enum class QueueOrigin { Unknown, Library, Downloads, Single, Radio, Playlist, Resume, Link, File }
+
+/** Why the current item last changed, for the playback log. */
+enum class QueueChange { Load, Auto, User }
+
 data class QueueState(
     val items: List<PlayableItem> = emptyList(),
     val currentIndex: Int = -1,
@@ -28,6 +34,8 @@ data class QueueState(
     val shuffle: Boolean = false,
     val queueId: String? = null,
     val more: QueueMore? = null,
+    val origin: QueueOrigin = QueueOrigin.Unknown,
+    val lastChange: QueueChange = QueueChange.Load,
 ) {
     val currentItem: PlayableItem? get() = items.getOrNull(currentIndex)
 }
@@ -87,7 +95,7 @@ internal class QueueController(
     /** Items played in the current shuffle cycle. Cleared on shuffle toggle and cycle exhaustion. */
     private val shufflePlayed = mutableSetOf<Int>()
 
-    /** Indices queued by [addNext], played in order before any shuffle pick; a jump, move or remove clears it. */
+    /** Indices queued by [addNext], played in order before any shuffle pick; a jump, previous, move or remove clears it. */
     private val upNext = mutableListOf<Int>()
 
     val hasUpNext: Boolean get() = upNext.isNotEmpty()
@@ -230,6 +238,7 @@ internal class QueueController(
         val items = state.items
         if (items.isEmpty()) return null
         if (playHistory.size >= 2) {
+            upNext.clear()
             playHistory.removeAt(playHistory.lastIndex)
             val target = playHistory.last()
             if (target in items.indices) {
@@ -243,6 +252,7 @@ internal class QueueController(
             state.loopMode == LoopMode.All -> items.lastIndex
             else -> return null
         }
+        upNext.clear()
         state = state.copy(currentIndex = prev)
         playHistory.clear()
         playHistory += prev
