@@ -219,8 +219,8 @@ class RepeatPolicyTest {
             now = 100_000L,
         )
 
-        // In shuffle mode, candidate 2 has much higher score and wins
-        assertEquals(2, pick)
+        // In shuffle mode, unheard candidate 1 outscores 3x-played candidate 2
+        assertEquals(1, pick)
     }
 
     @Test

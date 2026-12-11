@@ -447,7 +447,6 @@ class RepeatPolicyImpl(
                 return idx
             }
 
-            val affinity = calculateAffinity(key, canonicalKey)
             val rotationPenalty = if (applyRotationPenalty) calculateRotationPenalty(key, canonicalKey, now) else 0.0
             val artistPenalty = if (applyArtistPenalty && !currentArtist.isNullOrEmpty()) {
                 val candidateArtist = item.artistName?.trim()
@@ -461,7 +460,7 @@ class RepeatPolicyImpl(
             }
 
             val jitter = random.nextDouble(0.0, RepeatConfig.JITTER_MAX)
-            val score = affinity.coerceIn(0.0, 1.0) - (1.5 * fatigue) - rotationPenalty - artistPenalty + jitter
+            val score = -(1.5 * fatigue) - rotationPenalty - artistPenalty + jitter
 
             eligible.add(CandidateScored(idx, score))
         }
@@ -492,13 +491,44 @@ class RepeatPolicyImpl(
         return total
     }
 
+    override fun rankCandidates(
+        candidates: List<Int>,
+        items: List<PlayableItem>,
+        currentIndex: Int,
+        now: Long,
+    ): List<Int> {
+        if (candidates.size <= 1 || !isReady) return candidates
+        val currentArtist = items.getOrNull(currentIndex)?.artistName?.trim()
+        return synchronized(lock) {
+            candidates
+                .map { idx ->
+                    val item = items.getOrNull(idx) ?: return@map CandidateScored(idx, Double.NEGATIVE_INFINITY)
+                    val rotationPenalty = calculateRotationPenalty(item.repeatKey, item.canonicalKey, now)
+                    val artistPenalty = if (!currentArtist.isNullOrEmpty()) {
+                        val candidateArtist = item.artistName?.trim()
+                        if (!candidateArtist.isNullOrEmpty() && candidateArtist.equals(currentArtist, ignoreCase = true)) {
+                            RepeatConfig.SAME_ARTIST_PENALTY
+                        } else {
+                            0.0
+                        }
+                    } else {
+                        0.0
+                    }
+                    val jitter = random.nextDouble(0.0, RepeatConfig.JITTER_MAX)
+                    CandidateScored(idx, -rotationPenalty - artistPenalty + jitter)
+                }
+                .sortedByDescending { it.score }
+                .map { it.index }
+        }
+    }
+
     internal fun calculateRotationPenalty(key: String, canonicalKey: String?, now: Long): Double {
         val r1 = calculateRotationWeightSingle(key, now)
         val r2 = if (!canonicalKey.isNullOrBlank() && canonicalKey != key) {
             calculateRotationWeightSingle(canonicalKey, now)
         } else 0.0
         val totalWeight = maxOf(r1, r2)
-        return (totalWeight * 0.15).coerceIn(0.0, 1.5)
+        return (totalWeight * 0.4).coerceIn(0.0, 3.0)
     }
 
     private fun calculateRotationWeightSingle(key: String, now: Long): Double {
@@ -511,22 +541,6 @@ class RepeatPolicyImpl(
             total += event.weight * exp(-dt / decayMs)
         }
         return total
-    }
-
-    internal fun calculateAffinity(key: String): Double = calculateAffinity(key, null)
-
-    internal fun calculateAffinity(key: String, canonicalKey: String?): Double {
-        val a1 = calculateAffinitySingle(key)
-        val a2 = if (!canonicalKey.isNullOrBlank() && canonicalKey != key) {
-            calculateAffinitySingle(canonicalKey)
-        } else 0.0
-        return maxOf(a1, a2)
-    }
-
-    private fun calculateAffinitySingle(key: String): Double {
-        val events = snapshot[key] ?: return 0.0
-        val totalWeight = events.sumOf { it.weight }
-        return (totalWeight / 3.0).coerceIn(0.0, 1.0)
     }
 
     private data class CandidateScored(val index: Int, val score: Double)

@@ -80,4 +80,12 @@ interface RepeatPolicy {
         now: Long,
         onFallbackNotice: (() -> Unit)? = null,
     ): List<Int> = candidates
+
+    /** Orders [candidates] with least-heard / unheard items first so downstream mix selection avoids favorite loops. */
+    fun rankCandidates(
+        candidates: List<Int>,
+        items: List<PlayableItem>,
+        currentIndex: Int,
+        now: Long,
+    ): List<Int> = candidates
 }

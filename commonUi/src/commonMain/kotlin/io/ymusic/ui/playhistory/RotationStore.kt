@@ -70,15 +70,25 @@ class RotationStore(
             }!!
             return@withContext listOf(oldest)
         }
-        if (currentLanguage == null) return@withContext passed
-        passed.sortedWith(compareBy {
-            val lang = detectLanguage(it.title)
-            when {
-                lang == currentLanguage -> 0
-                lang == null || lang == LANG_NEUTRAL -> 1
-                else -> 2
-            }
-        })
+        passed.sortedWith(
+            compareBy<CandidateVideo> { candidate ->
+                val plays = cooldowns[songKey(candidate.title, candidate.artist)]?.totalPlays ?: 0L
+                if (plays == 0L) 0 else 1
+            }.thenBy { candidate ->
+                cooldowns[songKey(candidate.title, candidate.artist)]?.totalPlays ?: 0L
+            }.thenBy { candidate ->
+                if (currentLanguage == null) {
+                    0
+                } else {
+                    val lang = detectLanguage(candidate.title)
+                    when {
+                        lang == currentLanguage -> 0
+                        lang == null || lang == LANG_NEUTRAL -> 1
+                        else -> 2
+                    }
+                }
+            },
+        )
     }
 
     /** Seed rotation_log from existing yt_play_history + yt_video_metadata on first access. */
@@ -155,6 +165,7 @@ class RotationStore(
                     map[key] = CooldownInfo(
                         lastPlayedAt = lastPlayed,
                         cooldownUntil = lastPlayed + cooldownMs,
+                        totalPlays = totalPlays,
                     )
                 }
                 QueryResult.Value(map)
@@ -229,8 +240,8 @@ class RotationStore(
     companion object {
         private const val MAX_ENTRIES = 500
         private const val MAX_KEY_LENGTH = 512
-        private const val PLAY_BASE_HOURS = 2.0
-        private const val SKIP_BASE_HOURS = 4.0
+        private const val PLAY_BASE_HOURS = 24.0
+        private const val SKIP_BASE_HOURS = 48.0
         internal const val LANG_NEUTRAL = "neutral"
 
         private val TITLE_SUFFIXES = listOf(
@@ -296,4 +307,5 @@ data class CandidateVideo(
 private data class CooldownInfo(
     val lastPlayedAt: Long,
     val cooldownUntil: Long,
+    val totalPlays: Long,
 )

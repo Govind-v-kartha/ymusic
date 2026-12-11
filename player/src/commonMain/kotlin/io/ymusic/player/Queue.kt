@@ -190,7 +190,8 @@ internal class QueueController(
                 now = now,
                 onFallbackNotice = onFallbackNotice,
             )
-            val mixPick = mix.selectNextCandidate(eligible, items, state.currentIndex).selectedIndex
+            val ranked = policy.rankCandidates(eligible, items, state.currentIndex, now)
+            val mixPick = mix.selectNextCandidate(ranked, items, state.currentIndex).selectedIndex
             if (mixPick != null) return mixPick
         }
 
