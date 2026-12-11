@@ -741,4 +741,13 @@ Code: %1$s</string>
     <string name="downloads_cancel_selected_message">இதுவரை பதிவிறக்கியவை நீக்கப்படும்.</string>
     <string name="downloads_cancel_selected_keep">வைத்திரு</string>
     <string name="data_dir_unusable">YMusic அதன் தரவுக் கோப்புறையான %1$s ஐத் திறக்க முடியவில்லை. அது நீங்கள் எழுதக்கூடிய கோப்புறை என்பதை உறுதிசெய்து, பிறகு YMusic ஐ மீண்டும் திறக்கவும். (%2$s)</string>
+    <string name="settings_no_repeat_custom">Custom…</string>
+    <string name="settings_no_repeat_custom_title">Custom no-repeat window</string>
+    <string name="settings_no_repeat_custom_hint">Enter a value between 1 hour and 365 days</string>
+    <string name="settings_no_repeat_unit_hours">Hours</string>
+    <string name="settings_no_repeat_unit_days">Days</string>
+    <string name="settings_no_repeat_n_hours">%1$d hours</string>
+    <string name="settings_no_repeat_1d">1 day</string>
+    <string name="settings_no_repeat_n_days">%1$d days</string>
+    <string name="settings_no_repeat_custom_apply">Apply</string>
 </resources>

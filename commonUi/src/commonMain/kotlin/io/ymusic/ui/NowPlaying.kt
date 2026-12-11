@@ -2016,11 +2016,11 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
     val scope = rememberCoroutineScope()
     var tracksOpen by remember { mutableStateOf(false) }
     var noRepeatOpen by remember { mutableStateOf(false) }
+    var customNoRepeatOpen by remember { mutableStateOf(false) }
     var restOpen by remember { mutableStateOf(false) }
     val noRepeatHours by remember(coordinator.graph) { coordinator.graph.settings.flow(AppSettings.noRepeatHours) }.collectAsStateWithLifecycle()
-    val currentNoRepeatOption = NoRepeatOptions.firstOrNull { it.first == noRepeatHours } ?: NoRepeatOptions.first()
     val config by player.config.collectAsStateWithLifecycle()
-    HoldVideoOverlay(open || tracksOpen || playbackOpen || eqOpen || detailsOpen || noRepeatOpen || restOpen)
+    HoldVideoOverlay(open || tracksOpen || playbackOpen || eqOpen || detailsOpen || noRepeatOpen || customNoRepeatOpen || restOpen)
 
     Box {
         ActionIcon(Icons.Default.MoreVert, stringResource(Res.string.cd_more), onClick = { open = true })
@@ -2090,7 +2090,7 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
             MoreMenuItem(
                 Icons.Outlined.History,
                 stringResource(Res.string.menu_no_repeat_window),
-                value = stringResource(currentNoRepeatOption.second),
+                value = noRepeatLabel(noRepeatHours),
                 submenu = true,
             ) {
                 noRepeatOpen = true
@@ -2130,26 +2130,14 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                 )
             }
         }
-        DropdownMenu(expanded = noRepeatOpen, onDismissRequest = { noRepeatOpen = false }, modifier = Modifier.width(MoreMenuWidth)) {
-            NoRepeatOptions.forEach { (value, labelRes) ->
-                val selected = value == noRepeatHours
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(labelRes),
-                            color = if (selected) DesignColors.Accent else DesignColors.Ink,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        )
-                    },
-                    trailingIcon = selectedCheck(selected),
-                    onClick = {
-                        noRepeatOpen = false
-                        scope.launch { coordinator.graph.settings.put(AppSettings.noRepeatHours, value) }
-                    },
-                    modifier = Modifier.menuChoice(selected),
-                )
-            }
-        }
+        NoRepeatDropdownMenu(
+            expanded = noRepeatOpen,
+            currentHours = noRepeatHours,
+            onDismissRequest = { noRepeatOpen = false },
+            onSelect = { value -> scope.launch { coordinator.graph.settings.put(AppSettings.noRepeatHours, value) } },
+            onCustomClick = { customNoRepeatOpen = true },
+            modifier = Modifier.width(MoreMenuWidth),
+        )
         DropdownMenu(expanded = restOpen, onDismissRequest = { restOpen = false }, modifier = Modifier.width(MoreMenuWidth)) {
             RestOptions.forEach { (durationMs, labelRes) ->
                 val durationLabel = stringResource(labelRes)
@@ -2166,6 +2154,16 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                 )
             }
         }
+    }
+    if (customNoRepeatOpen) {
+        CustomNoRepeatDialog(
+            initialHours = noRepeatHours,
+            onDismiss = { customNoRepeatOpen = false },
+            onConfirm = { value ->
+                customNoRepeatOpen = false
+                scope.launch { coordinator.graph.settings.put(AppSettings.noRepeatHours, value) }
+            },
+        )
     }
     if (playbackOpen) {
         PlaybackFxSheet(player, onDismiss = { playbackOpen = false })

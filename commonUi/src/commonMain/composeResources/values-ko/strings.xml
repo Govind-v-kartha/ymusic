@@ -728,4 +728,13 @@ Code: %1$s</string>
     <string name="downloads_cancel_selected_message">지금까지 다운로드한 데이터가 삭제됩니다.</string>
     <string name="downloads_cancel_selected_keep">유지</string>
     <string name="data_dir_unusable">YMusic이 데이터 폴더(%1$s)를 열 수 없습니다. 쓰기 가능한 폴더인지 확인한 후 YMusic을 다시 여세요. (%2$s)</string>
+    <string name="settings_no_repeat_custom">Custom…</string>
+    <string name="settings_no_repeat_custom_title">Custom no-repeat window</string>
+    <string name="settings_no_repeat_custom_hint">Enter a value between 1 hour and 365 days</string>
+    <string name="settings_no_repeat_unit_hours">Hours</string>
+    <string name="settings_no_repeat_unit_days">Days</string>
+    <string name="settings_no_repeat_n_hours">%1$d hours</string>
+    <string name="settings_no_repeat_1d">1 day</string>
+    <string name="settings_no_repeat_n_days">%1$d days</string>
+    <string name="settings_no_repeat_custom_apply">Apply</string>
 </resources>

@@ -741,4 +741,13 @@ Code: %1$s</string>
     <string name="downloads_cancel_selected_message">এখন পর্যন্ত যা ডাউনলোড হয়েছে তা মুছে ফেলা হবে।</string>
     <string name="downloads_cancel_selected_keep">রাখুন</string>
     <string name="data_dir_unusable">YMusic তার ডেটা ফোল্ডার, %1$s, খুলতে পারছে না। নিশ্চিত করুন যে এটি এমন একটি ফোল্ডার যেখানে আপনি লিখতে পারেন, তারপর আবার YMusic খুলুন। (%2$s)</string>
+    <string name="settings_no_repeat_custom">Custom…</string>
+    <string name="settings_no_repeat_custom_title">Custom no-repeat window</string>
+    <string name="settings_no_repeat_custom_hint">Enter a value between 1 hour and 365 days</string>
+    <string name="settings_no_repeat_unit_hours">Hours</string>
+    <string name="settings_no_repeat_unit_days">Days</string>
+    <string name="settings_no_repeat_n_hours">%1$d hours</string>
+    <string name="settings_no_repeat_1d">1 day</string>
+    <string name="settings_no_repeat_n_days">%1$d days</string>
+    <string name="settings_no_repeat_custom_apply">Apply</string>
 </resources>

@@ -728,4 +728,13 @@ Code: %1$s</string>
     <string name="downloads_cancel_selected_message">已下載的部分將會刪除。</string>
     <string name="downloads_cancel_selected_keep">保留</string>
     <string name="data_dir_unusable">YMusic 無法開啟其資料夾 %1$s。請確認這是你可以寫入的資料夾，然後重新開啟 YMusic。(%2$s)</string>
+    <string name="settings_no_repeat_custom">Custom…</string>
+    <string name="settings_no_repeat_custom_title">Custom no-repeat window</string>
+    <string name="settings_no_repeat_custom_hint">Enter a value between 1 hour and 365 days</string>
+    <string name="settings_no_repeat_unit_hours">Hours</string>
+    <string name="settings_no_repeat_unit_days">Days</string>
+    <string name="settings_no_repeat_n_hours">%1$d hours</string>
+    <string name="settings_no_repeat_1d">1 day</string>
+    <string name="settings_no_repeat_n_days">%1$d days</string>
+    <string name="settings_no_repeat_custom_apply">Apply</string>
 </resources>
