@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class PlayHistorySchemaMigrationTest {
 
     @Test
-    fun fresh_install_creates_schema_version_8() {
+    fun fresh_install_creates_schema_version_9() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         PlayHistorySchema.create(driver)
 
@@ -17,8 +17,23 @@ class PlayHistorySchemaMigrationTest {
             app.cash.sqldelight.db.QueryResult.Unit
         }, 0)
 
+        // Verify yt_rotation_log exists
+        driver.executeQuery(null, "SELECT video_id, song_key, language, play_count, skip_count, last_played_at, total_watch_ms FROM yt_rotation_log LIMIT 0", {
+            app.cash.sqldelight.db.QueryResult.Unit
+        }, 0)
+
         // Verify version
-        assertEquals(8L, PlayHistorySchema.version)
+        assertEquals(9L, PlayHistorySchema.version)
+        driver.close()
+    }
+
+    @Test
+    fun migrate_from_v8_creates_rotation_log() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        PlayHistorySchema.migrate(driver, oldVersion = 8, newVersion = 9)
+        driver.executeQuery(null, "SELECT video_id, song_key, language, play_count, skip_count, last_played_at, total_watch_ms FROM yt_rotation_log LIMIT 0", {
+            app.cash.sqldelight.db.QueryResult.Unit
+        }, 0)
         driver.close()
     }
 
