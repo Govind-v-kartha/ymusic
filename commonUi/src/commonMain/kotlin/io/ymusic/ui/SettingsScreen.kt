@@ -693,7 +693,7 @@ private fun ClearHeardHistoryRow(graph: AppGraph) {
 @Composable
 private fun ClearSearchHistoryRow(graph: AppGraph) {
     val scope = rememberCoroutineScope()
-    val searchHistoryRaw by remember(graph) { graph.settings.string(SearchHistoryKey, "") }.collectAsState()
+    val searchHistoryRaw by remember(graph) { graph.settings.string(SearchHistoryKey, "") }.collectAsStateWithLifecycle()
     val hasSearch = searchHistoryRaw.isNotBlank()
     var confirmOpen by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
