@@ -46,7 +46,7 @@ import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.app_name
 import io.ymusic.ui.resources.badge_premium
 import io.ymusic.ui.resources.update_check
-import io.ymusic.ui.resources.ymusic_logo_square
+import io.ymusic.ui.resources.ymusic_logo
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -59,7 +59,7 @@ private val BrandGreenBorder: Color @Composable get() = DesignColors.BrandGreen.
 @Composable
 internal fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
     Image(
-        painterResource(Res.drawable.ymusic_logo_square),
+        painterResource(Res.drawable.ymusic_logo),
         contentDescription = null,
         modifier = modifier.size(size).clip(CircleShape),
     )
